@@ -647,3 +647,13 @@ html[data-theme="hardware"] #global-search-input {
   color: #16181c !important;
 }
 html[data-theme="hardware"] #global-search-input::placeholder { color: #5b6068; }
+
+/* Walk-time and favourite-star badges: no frame on the aluminum. */
+html[data-theme="hardware"] .walk-badge,
+html[data-theme="hardware"] .fav-star-badge {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+html[data-theme="hardware"] .walk-badge { color: #163366 !important; }
