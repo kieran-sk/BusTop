@@ -858,6 +858,11 @@ class AirportTicker {
             </div>
           ` : ''}
         `;
+      } else if (this.isLoadingAllStops && window.DetailExpand) {
+        stopsContent = `
+          ${stopsTabSwitcherHtml}
+          ${window.DetailExpand.skeletonHtml('allstops', 'Φόρτωση στάσεων…')}
+        `;
       } else {
         stopsContent = `
           ${stopsTabSwitcherHtml}

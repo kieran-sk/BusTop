@@ -60,6 +60,79 @@
         </div>
         <div class="sk-panels">${panel(64)}${panel(72)}</div>
       </div>`;
+    } else if (kind === 'nearby' || kind === 'allstops') {
+      const stopCard = (title, sub, pills) => `
+        <div class="m3-card" style="display:flex;flex-direction:column;padding:0.9rem 1.1rem;margin-bottom:0;background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem">
+            <div style="flex:1;min-width:0">
+              <span class="sk" style="width:${title}%;height:17px"></span>
+              <span class="sk" style="width:${sub}%;height:11px;margin-top:7px"></span>
+            </div>
+            <span class="sk" style="width:52px;height:30px;border-radius:9999px;flex:none"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:0.65rem">
+            ${pills.map(w => `<span class="sk" style="width:${w}px;height:24px;border-radius:9999px"></span>`).join('')}
+          </div>
+        </div>`;
+      html += `
+      <div aria-hidden="true">
+        <div style="margin:0.5rem 0 0.75rem"><span class="sk" style="width:190px;height:15px"></span></div>
+        <div style="display:grid;gap:0.6rem">
+          ${stopCard(64, 48, [150, 190])}
+          ${stopCard(52, 40, [170])}
+          ${stopCard(70, 55, [140, 165])}
+        </div>
+      </div>`;
+    } else if (kind === 'search' || kind === 'favorites' || kind === 'pinned') {
+      const lineCard = (title, sub) => `
+        <div class="m3-card" style="display:flex;flex-direction:column;gap:0.5rem;padding:0.85rem 1rem;margin-bottom:0;background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.65rem">
+            <div style="display:flex;align-items:center;gap:0.65rem;flex:1;min-width:0">
+              <span class="sk sk-badge"></span>
+              <div style="flex:1;min-width:0">
+                <span class="sk" style="width:${title}%;height:15px"></span>
+                <span class="sk" style="width:${sub}%;height:11px;margin-top:6px"></span>
+              </div>
+            </div>
+            <span class="sk sk-icon"></span>
+          </div>
+          <div style="display:flex;justify-content:flex-end;border-top:1px dashed var(--md-sys-color-outline-variant);padding-top:0.4rem">
+            <span class="sk" style="width:170px;height:28px;border-radius:9999px"></span>
+          </div>
+        </div>`;
+      const stopRow = (title) => `
+        <div class="m3-card" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;margin-bottom:0;background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)">
+          <div style="flex:1;min-width:0">
+            <span class="sk" style="width:${title}%;height:15px"></span>
+            <span class="sk" style="width:34%;height:11px;margin-top:6px"></span>
+          </div>
+          <span class="sk" style="width:56px;height:26px;border-radius:9999px;flex:none"></span>
+          <span class="sk sk-icon" style="flex:none"></span>
+        </div>`;
+      if (kind === 'favorites') {
+        html += `
+        <div aria-hidden="true">
+          <div class="sk-segmented" style="max-width:420px;margin-bottom:1.25rem">
+            <span class="sk sk-segment"></span><span class="sk sk-segment"></span><span class="sk sk-segment"></span>
+          </div>
+          <span class="sk" style="width:210px;height:15px;margin-bottom:0.6rem"></span>
+          <div style="display:grid;gap:0.55rem">${stopRow(58)}${stopRow(46)}${stopRow(66)}</div>
+        </div>`;
+      } else if (kind === 'pinned') {
+        html += `
+        <div aria-hidden="true">
+          <span class="sk" style="width:250px;height:20px;margin-bottom:1rem"></span>
+          <div style="display:grid;gap:0.6rem">${lineCard(56, 72)}${lineCard(44, 60)}</div>
+        </div>`;
+      } else {
+        html += `
+        <div aria-hidden="true">
+          <span class="sk" style="width:170px;height:14px;margin:0.35rem 0 0.5rem"></span>
+          <div style="display:grid;gap:0.55rem;margin-bottom:1rem">${lineCard(62, 30)}${lineCard(48, 30)}</div>
+          <span class="sk" style="width:150px;height:14px;margin:0.35rem 0 0.5rem"></span>
+          <div style="display:grid;gap:0.55rem">${stopRow(54)}${stopRow(42)}</div>
+        </div>`;
+      }
     } else {
       html += `
       <div class="ticker-filter-bar" aria-hidden="true">

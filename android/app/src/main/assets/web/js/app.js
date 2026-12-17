@@ -612,14 +612,6 @@ class AppController {
     this.setupHomepageScrollEffects();
     this.initTopClockVisibility();
 
-    // Hide launch splash screen with smooth fade after initial UI stabilizes
-    setTimeout(() => {
-      const splash = document.getElementById('app-splash-screen');
-      if (splash) {
-        splash.classList.add('splash-hidden');
-        setTimeout(() => splash.remove(), 450);
-      }
-    }, 600);
   }
 
   /**

@@ -6,9 +6,11 @@
 
 .sk {
   display: block; border-radius: 8px;
-  background: linear-gradient(100deg, #e2e8f0 40%, #f1f5f9 50%, #e2e8f0 60%);
+  background: linear-gradient(100deg, #e4e8ee 42%, #eef1f5 50%, #e4e8ee 58%);
   background-size: 200% 100%;
-  animation: detail-shimmer 1.15s ease-in-out infinite;
+  background-position: 120% 0;
+  /* Static for the first second; a slight shimmer sweep after that. */
+  animation: detail-shimmer 1.6s ease-in-out 1s infinite;
 }
 @keyframes detail-shimmer {
   from { background-position: 120% 0; }
@@ -64,12 +66,21 @@
 
 html[data-theme="hardware"] .sk {
   border-radius: 3px;
-  background: linear-gradient(100deg, #c9cdd2 40%, #eef0f3 50%, #c9cdd2 60%);
+  background: linear-gradient(100deg, #c9cdd2 42%, #dde0e5 50%, #c9cdd2 58%);
   background-size: 200% 100%;
+  background-position: 120% 0;
 }
 html[data-theme="hardware"] .sk-pill,
 html[data-theme="hardware"] .sk-segment,
 html[data-theme="hardware"] .sk-day-chip { border-radius: 4px; }
 html[data-theme="hardware"] .detail-expand-clone {
   box-shadow: 0 18px 40px rgba(20, 22, 26, 0.4), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+/* Map area placeholder until Leaflet panes/tiles mount */
+#map-container:empty {
+  background: linear-gradient(100deg, #e4e8ee 42%, #eef1f5 50%, #e4e8ee 58%);
+  background-size: 200% 100%;
+  background-position: 120% 0;
+  animation: detail-shimmer 1.6s ease-in-out 1s infinite;
 }
