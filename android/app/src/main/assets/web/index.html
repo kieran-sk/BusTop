@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#f8fafc">
   <meta name="color-scheme" content="light">
+  <style>
+    html, body { background: #f8fafc; }
+    html[data-theme="hardware"], html[data-theme="hardware"] body { background: #d7dade; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('OASA_APP_THEME') === 'hardware') {
+        document.documentElement.dataset.theme = 'hardware';
+      }
+    } catch (e) {}
+  </script>
   <title>Αστικές Συγκοινωνίες Αθηνών - ΟΑΣΑ Live Τηλεματική & Δρομολόγια</title>
   <meta name="description" content="Ζωντανή παρακολούθηση λεωφορείων, πίνακας αναχωρήσεων αεροδρομίου, εκτιμώμενες αφίξεις, δρομολόγια, στάσεις και ειδοποιήσεις για την Αθήνα.">
   <link rel="canonical" href="https://bustop.pages.dev/">
@@ -32,14 +43,14 @@
 
   <!-- Leaflet Map CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 
   <!-- Stylesheets (Relative paths with cache-busting for PWA updates) -->
-  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_20">
-  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_20">
-  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_20">
-  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_20">
+  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_21">
+  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_21">
+  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_21">
+  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_21">
   <script>
     // Apply the stored theme before first paint (no flash of Clean).
     try {
@@ -806,15 +817,15 @@
 
   <!-- Scripts (Cache-busted with defer for non-blocking execution) -->
   <script src="js/noto-3d-emoji.js?v=20261022_1945"></script>
-  <script defer src="js/api.js?v=20261217_20"></script>
-  <script defer src="js/map-manager.js?v=20261217_20"></script>
-  <script defer src="js/ticker.js?v=20261217_20"></script>
-  <script defer src="js/alarms.js?v=20261217_20"></script>
-  <script defer src="js/pinned-trips.js?v=20261217_20"></script>
-  <script defer src="js/timetable.js?v=20261217_20"></script>
-  <script defer src="js/search.js?v=20261217_20"></script>
-  <script defer src="js/favorites.js?v=20261217_20"></script>
-  <script defer src="js/detail-expand.js?v=20261217_20"></script>
-  <script defer src="js/app.js?v=20261217_20"></script>
+  <script defer src="js/api.js?v=20261217_21"></script>
+  <script defer src="js/map-manager.js?v=20261217_21"></script>
+  <script defer src="js/ticker.js?v=20261217_21"></script>
+  <script defer src="js/alarms.js?v=20261217_21"></script>
+  <script defer src="js/pinned-trips.js?v=20261217_21"></script>
+  <script defer src="js/timetable.js?v=20261217_21"></script>
+  <script defer src="js/search.js?v=20261217_21"></script>
+  <script defer src="js/favorites.js?v=20261217_21"></script>
+  <script defer src="js/detail-expand.js?v=20261217_21"></script>
+  <script defer src="js/app.js?v=20261217_21"></script>
 </body>
 </html>

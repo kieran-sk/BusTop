@@ -244,14 +244,13 @@
     // motion in the first frames and reads as a snap however long it runs.
     const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
     const isHardware = document.documentElement.dataset.theme === 'hardware';
-    const frameColor = isHardware ? '#163366' : '#005ac1';
+    const frameColor = getComputedStyle(card).borderTopColor;
     const fromRadius = getComputedStyle(card).borderTopLeftRadius;
     const toRadius = getComputedStyle(target).borderTopLeftRadius;
 
     // The expanding frame itself is the show: a clear border + shadow
     // travels and grows from the tapped card to the page header, and the
     // real header/details reveal inside it as it lands.
-    clone.style.border = '2px solid ' + frameColor;
     clone.style.boxShadow = '0 18px 44px rgba(15, 23, 42, 0.35)';
 
     target.style.opacity = '0';
