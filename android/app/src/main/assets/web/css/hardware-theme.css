@@ -431,27 +431,8 @@ html[data-theme="hardware"] .ticker-filter-pill.is-active:active {
 }
 
 /* Alarm dismiss = safety-orange key, everywhere it appears. */
-html[data-theme="hardware"] #alarm-ringing-dismiss-btn,
-html[data-theme="hardware"] #alarm-alert-modal .m3-btn-primary {
-  background: linear-gradient(180deg, #f25f2c 0%, #d44114 100%) !important;
-  border: 2px solid #751f06 !important;
-  border-radius: 5px !important;
-  color: #ffffff !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-              0 3px 0 #6e1c04, 0 4px 7px rgba(117, 31, 6, 0.45) !important;
-}
 
-html[data-theme="hardware"] #alarm-ringing-dismiss-btn:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-              0 1px 0 #6e1c04, 0 2px 4px rgba(117, 31, 6, 0.45) !important;
-}
 
-html[data-theme="hardware"] #alarm-ringing-banner {
-  background: linear-gradient(180deg, #32363d 0%, #1d1f24 100%);
-  border-bottom: 2px solid #0b0c0e;
-  animation: none;
-}
 
 /* Line badges: matte charcoal keys with mono numerals. */
 html[data-theme="hardware"] .ticker-line-badge {

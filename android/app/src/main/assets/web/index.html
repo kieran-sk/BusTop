@@ -59,10 +59,10 @@
   </style>
 
   <!-- Stylesheets (Relative paths with cache-busting for PWA updates) -->
-  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_2">
-  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_2">
-  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_2">
-  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_2">
+  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_3">
+  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_3">
+  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_3">
+  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_3">
   <script>
     // Apply the stored theme before first paint (no flash of Clean).
     try {
@@ -131,13 +131,6 @@
     <!-- Right slot: empty spacer (green dot removed) -->
     <div style="flex: 1 0 0; display: flex; align-items: center; justify-content: flex-end; min-width: 0;"></div>
   </header>
-
-  <!-- Ringing Alarm Banner: dismiss stays reachable on every tab -->
-  <div id="alarm-ringing-banner" role="alert">
-    <span class="hw-led-dot is-red" aria-hidden="true"></span>
-    <span class="alarm-ringing-text">🚨 Ειδοποίηση άφιξης</span>
-    <button id="alarm-ringing-dismiss-btn" onclick="if(window.Alarms) window.Alarms.dismissRingingAlarm();">🔕 Απόρριψη</button>
-  </div>
 
   <!-- Offline / Connection Status Banner -->
   <div id="connection-status-banner" style="display: none; background: #fffbeb; color: #b45309; border-bottom: 1px solid #fde68a; padding: 6px 1rem; text-align: center; font-size: 0.8rem; font-weight: 700;">
@@ -748,15 +741,15 @@
 
   <!-- Scripts (Cache-busted with defer for non-blocking execution) -->
   <script src="js/noto-3d-emoji.js?v=20261022_1945"></script>
-  <script defer src="js/api.js?v=20261217_2"></script>
-  <script defer src="js/map-manager.js?v=20261217_2"></script>
-  <script defer src="js/ticker.js?v=20261217_2"></script>
-  <script defer src="js/alarms.js?v=20261217_2"></script>
-  <script defer src="js/pinned-trips.js?v=20261217_2"></script>
-  <script defer src="js/timetable.js?v=20261217_2"></script>
-  <script defer src="js/search.js?v=20261217_2"></script>
-  <script defer src="js/favorites.js?v=20261217_2"></script>
-  <script defer src="js/detail-expand.js?v=20261217_2"></script>
-  <script defer src="js/app.js?v=20261217_2"></script>
+  <script defer src="js/api.js?v=20261217_3"></script>
+  <script defer src="js/map-manager.js?v=20261217_3"></script>
+  <script defer src="js/ticker.js?v=20261217_3"></script>
+  <script defer src="js/alarms.js?v=20261217_3"></script>
+  <script defer src="js/pinned-trips.js?v=20261217_3"></script>
+  <script defer src="js/timetable.js?v=20261217_3"></script>
+  <script defer src="js/search.js?v=20261217_3"></script>
+  <script defer src="js/favorites.js?v=20261217_3"></script>
+  <script defer src="js/detail-expand.js?v=20261217_3"></script>
+  <script defer src="js/app.js?v=20261217_3"></script>
 </body>
 </html>

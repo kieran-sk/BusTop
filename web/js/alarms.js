@@ -215,34 +215,12 @@ class AlarmManager {
       this.save();
       this.renderUI();
     }
-    this.hideRingingBanner();
   }
 
-  /**
-   * Ringing banner: a dismiss control that is reachable on every tab
-   * while an alarm rings, including native Android ringing where the
-   * web modal alone was easy to miss / never shown.
-   */
-  showRingingBanner(alarm, currentMinutes) {
-    const banner = document.getElementById('alarm-ringing-banner');
-    if (!banner) return;
-    const text = banner.querySelector('.alarm-ringing-text');
-    if (text) {
-      text.textContent = `🚨 Γραμμή ${alarm.lineId} • ${alarm.stopName}` +
-        (typeof currentMinutes === 'number' ? ` • σε ${currentMinutes}'` : '');
-    }
-    banner.classList.add('is-ringing');
-  }
 
-  hideRingingBanner() {
-    const banner = document.getElementById('alarm-ringing-banner');
-    if (banner) banner.classList.remove('is-ringing');
-  }
-
-  /** Single dismiss path for banner, modal and notification actions. */
+  /** Single dismiss path for the modal and notification actions. */
   dismissRingingAlarm() {
     this.stopAlarmRinging(); // stops web siren + native ringing, clears triggered
-    this.hideRingingBanner();
     const modal = document.getElementById('alarm-alert-modal');
     if (modal) modal.classList.remove('open');
     if (window.App && typeof window.App.updateBackButtonsVisibility === 'function') {
@@ -488,7 +466,10 @@ class AlarmManager {
           requireInteraction: true,
           silent: false,
           ongoing: false,
-          data: { url: '/?tab=notifications' }
+          data: { url: '/?tab=notifications', alarmId: alarm.id },
+          actions: [
+            { action: 'dismiss', title: '🔕 Απόρριψη' }
+          ]
         });
       }).catch(() => {
         try {
@@ -535,7 +516,6 @@ class AlarmManager {
     }
     this.alarms = [];
     this.save();
-    this.hideRingingBanner();
     if (window.App && typeof window.App.triggerHaptic === 'function') {
       window.App.triggerHaptic('medium');
     }
@@ -673,9 +653,8 @@ class AlarmManager {
     this.save();
 
     if (window.AndroidBridge) {
-      // Native Android alarm makes the noise; still show the in-app
-      // banner + modal so there is always a visible dismiss control
-      // when the app is opened while it rings.
+      // Native Android ringing posts its own notification with a
+      // dismiss action; the modal covers the app-open case.
       try {
         if (typeof window.AndroidBridge.triggerNativeAlarm === 'function') {
           window.AndroidBridge.triggerNativeAlarm(
@@ -687,7 +666,6 @@ class AlarmManager {
           );
         }
       } catch (e) {}
-      this.showRingingBanner(alarm, currentMinutes);
       this.showAlertModal(alarm, currentMinutes);
       this.renderUI();
       return;
@@ -699,8 +677,7 @@ class AlarmManager {
     // 2. Regular High-Priority Push Notification via Service Worker
     this.firePushNotification(alarm, currentMinutes);
 
-    // 3. Banner + modal alert on screen, both with a dismiss button
-    this.showRingingBanner(alarm, currentMinutes);
+    // 3. Modal alert on screen when the app is open (notification covers the rest)
     this.showAlertModal(alarm, currentMinutes);
     this.renderUI();
   }

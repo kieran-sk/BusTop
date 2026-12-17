@@ -3,7 +3,7 @@
  * Background alarm notification scheduler and offline caching
  */
 
-const CACHE_NAME = 'oasa-bus-v85';
+const CACHE_NAME = 'oasa-bus-v86';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -87,7 +87,10 @@ function tickServiceWorkerAlarms() {
         renotify: true,
         requireInteraction: true,
         silent: false,
-        data: { url: '/?tab=ticker' }
+        data: { url: '/?tab=ticker', alarmId: alarm.id },
+        actions: [
+          { action: 'dismiss', title: '🔕 Απόρριψη' }
+        ]
       });
 
       // Clear the silent ongoing countdown notification

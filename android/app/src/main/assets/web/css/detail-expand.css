@@ -1,11 +1,8 @@
 /* Card-to-page expand transition + skeleton handoff */
 .detail-expand-clone {
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.18);
-  will-change: left, top, width, height, opacity;
+  will-change: transform, opacity;
 }
-.detail-page-enter { animation: detail-page-in 0.43s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes detail-page-in {
-  from { opacity: 0.35; transform: translateY(10px) scale(0.995); }
   to { opacity: 1; transform: none; }
 }
 
@@ -36,7 +33,7 @@
   to { background-position: -80% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .detail-page-enter, .sk { animation: none; }
+  .sk { animation: none; }
 }
 html[data-theme="hardware"] .detail-skeleton-row {
   border-radius: 4px; border: 2px solid #5b6068;
