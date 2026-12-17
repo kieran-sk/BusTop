@@ -239,20 +239,42 @@
     const dy = from.top - to.top;
     const sx = from.width / to.width;
     const sy = from.height / to.height;
-    const duration = 650;
+    const duration = 1050;
     const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const isHardware = document.documentElement.dataset.theme === 'hardware';
+    const frameColor = isHardware ? '#163366' : '#005ac1';
+    const fromRadius = getComputedStyle(card).borderTopLeftRadius;
+    const toRadius = getComputedStyle(target).borderTopLeftRadius;
+
+    // The expanding frame itself is the show: a clear border + shadow
+    // travels and grows from the tapped card to the page header, and the
+    // real header/details reveal inside it as it lands.
+    clone.style.border = '2px solid ' + frameColor;
+    clone.style.boxShadow = '0 18px 44px rgba(15, 23, 42, 0.35)';
 
     target.style.opacity = '0';
     const grow = clone.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 1 },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, offset: 0.72 },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 0 }
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 1, borderRadius: fromRadius },
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, borderRadius: toRadius, offset: 0.78 },
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 0, borderRadius: toRadius }
     ], { duration, easing, fill: 'forwards' });
     target.animate([
       { opacity: 0 },
-      { opacity: 0, offset: 0.55 },
+      { opacity: 0, offset: 0.6 },
       { opacity: 1 }
     ], { duration, easing, fill: 'forwards' });
+
+    // Details below the header reveal in sequence once the frame lands.
+    const siblings = [];
+    let sib = target.nextElementSibling;
+    while (sib && siblings.length < 6) { siblings.push(sib); sib = sib.nextElementSibling; }
+    siblings.forEach((el, i) => {
+      if (el.offsetParent === null && getComputedStyle(el).display === 'none') return;
+      el.animate([
+        { opacity: 0, transform: 'translateY(14px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 520, delay: 520 + i * 90, easing, fill: 'backwards' });
+    });
 
     const done = () => {
       clearClone();
