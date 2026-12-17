@@ -627,3 +627,23 @@ html[data-theme="hardware"] .ticker-commute-badge.commute-hurry {
 html[data-theme="hardware"] .ticker-commute-badge.commute-too-late {
   background: #f1f5f9 !important; color: #64748b !important; border-color: #94a3b8 !important;
 }
+
+/* Search bar: one recessed well — the input inside it is frameless. */
+html[data-theme="hardware"] .m3-search-bar {
+  padding: 0.55rem 0.8rem !important;
+  gap: 0.55rem !important;
+}
+html[data-theme="hardware"] .m3-search-bar > svg { fill: #26292e; flex-shrink: 0; }
+html[data-theme="hardware"] #global-search-input {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 !important;
+  font-size: 0.95rem !important;
+  color: #16181c !important;
+}
+html[data-theme="hardware"] #global-search-input::placeholder { color: #5b6068; }
