@@ -629,7 +629,7 @@ class AirportTicker {
       // Header with view switcher (Στάσεις vs Γραμμές)
       const tabSwitcherHtml = `
         <div style="display: flex; justify-content: center; width: 100%; margin-bottom: 0.75rem; padding: 0 0.1rem;">
-          <div class="segmented-frame" style="display: inline-flex; width: 100%; max-width: 480px; background: var(--md-sys-color-surface-container-high); padding: 4px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
+          <div class="segmented-frame view-switcher" style="display: inline-flex; width: 100%; max-width: 480px; background: var(--md-sys-color-surface-container-high); padding: 4px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
             <button class="m3-btn ${this.activeView === 'stops' ? 'm3-btn-primary' : 'm3-btn-tonal'}" style="flex: 1; font-size: 0.82rem; padding: 0.4rem 0.6rem; border-radius: 9999px; border: none; font-weight: 800; cursor: pointer; justify-content: center;" onclick="window.App.ticker.setActiveView('stops')">
               🚏 Στάσεις ${totalStopsCount > 0 ? `(${totalStopsCount})` : (this.isLoadingAllStops ? '(φόρτωση...)' : '')}
             </button>
@@ -758,7 +758,7 @@ class AirportTicker {
 
       const stopsTabSwitcherHtml = `
         <div style="display: flex; justify-content: center; width: 100%; margin-bottom: 0.75rem; padding: 0 0.1rem;">
-          <div class="segmented-frame" style="display: inline-flex; width: 100%; max-width: 480px; background: var(--md-sys-color-surface-container-high); padding: 4px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
+          <div class="segmented-frame view-switcher" style="display: inline-flex; width: 100%; max-width: 480px; background: var(--md-sys-color-surface-container-high); padding: 4px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
             <button class="m3-btn ${this.activeView === 'stops' ? 'm3-btn-primary' : 'm3-btn-tonal'}" style="flex: 1; font-size: 0.82rem; padding: 0.4rem 0.6rem; border-radius: 9999px; border: none; font-weight: 800; cursor: pointer; justify-content: center;" onclick="window.App.ticker.setActiveView('stops')">
               🚏 Στάσεις ${sortedStops.length > 0 ? `(${sortedStops.length})` : (this.isLoadingAllStops ? '(φόρτωση...)' : '')}
             </button>

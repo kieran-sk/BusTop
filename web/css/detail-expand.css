@@ -89,3 +89,12 @@ html[data-theme="hardware"] .detail-expand-clone {
 .ticker-filter-pill { padding: 3px 8px; font-size: 0.74rem; }
 .segmented-frame .m3-btn { padding: 0.36rem 0.55rem; font-size: 0.78rem; }
 .m3-filter-chip { padding: 0.32rem 0.7rem; font-size: 0.78rem; }
+
+.segmented-frame.view-switcher {
+  width: 100%; max-width: 480px; box-sizing: border-box; overflow: hidden;
+}
+.segmented-frame.view-switcher .m3-btn {
+  flex: 1 1 0 !important; min-width: 0;
+  padding: 0.4rem 0.3rem; white-space: nowrap;
+}
+.m3-filter-chip { max-width: 100%; }

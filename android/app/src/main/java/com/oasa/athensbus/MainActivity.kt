@@ -76,8 +76,8 @@ class MainActivity : FragmentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView() {
-        window.statusBarColor = android.graphics.Color.WHITE
-        window.navigationBarColor = android.graphics.Color.WHITE
+        window.statusBarColor = android.graphics.Color.parseColor("#F8FAFC")
+        window.navigationBarColor = android.graphics.Color.parseColor("#F8FAFC")
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
@@ -88,7 +88,7 @@ class MainActivity : FragmentActivity() {
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
         val rootLayout = FrameLayout(this).apply {
-            setBackgroundColor(android.graphics.Color.WHITE)
+            setBackgroundColor(android.graphics.Color.parseColor("#F8FAFC"))
             addView(
                 webView,
                 FrameLayout.LayoutParams(
@@ -351,6 +351,17 @@ class MainActivity : FragmentActivity() {
     }
 
     inner class WebAppInterface(private val context: Context) {
+
+        /** Match status/navigation bars to the web theme background. */
+        @JavascriptInterface
+        fun setSystemBarColors(statusHex: String, navHex: String) {
+            runOnUiThread {
+                try {
+                    window.statusBarColor = android.graphics.Color.parseColor(statusHex)
+                    window.navigationBarColor = android.graphics.Color.parseColor(navHex)
+                } catch (e: Exception) {}
+            }
+        }
 
         @JavascriptInterface
         fun getMaterialYouColors(): String {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f8fafc">
   <meta name="color-scheme" content="light">
   <title>Αστικές Συγκοινωνίες Αθηνών - ΟΑΣΑ Live Τηλεματική & Δρομολόγια</title>
   <meta name="description" content="Ζωντανή παρακολούθηση λεωφορείων, πίνακας αναχωρήσεων αεροδρομίου, εκτιμώμενες αφίξεις, δρομολόγια, στάσεις και ειδοποιήσεις για την Αθήνα.">
@@ -36,15 +36,17 @@
 
 
   <!-- Stylesheets (Relative paths with cache-busting for PWA updates) -->
-  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_9">
-  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_9">
-  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_9">
-  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_9">
+  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_10">
+  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_10">
+  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_10">
+  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_10">
   <script>
     // Apply the stored theme before first paint (no flash of Clean).
     try {
       if (localStorage.getItem('OASA_APP_THEME') === 'hardware') {
         document.documentElement.dataset.theme = 'hardware';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#d3d6da');
       }
     } catch (e) {}
   </script>
@@ -804,15 +806,15 @@
 
   <!-- Scripts (Cache-busted with defer for non-blocking execution) -->
   <script src="js/noto-3d-emoji.js?v=20261022_1945"></script>
-  <script defer src="js/api.js?v=20261217_9"></script>
-  <script defer src="js/map-manager.js?v=20261217_9"></script>
-  <script defer src="js/ticker.js?v=20261217_9"></script>
-  <script defer src="js/alarms.js?v=20261217_9"></script>
-  <script defer src="js/pinned-trips.js?v=20261217_9"></script>
-  <script defer src="js/timetable.js?v=20261217_9"></script>
-  <script defer src="js/search.js?v=20261217_9"></script>
-  <script defer src="js/favorites.js?v=20261217_9"></script>
-  <script defer src="js/detail-expand.js?v=20261217_9"></script>
-  <script defer src="js/app.js?v=20261217_9"></script>
+  <script defer src="js/api.js?v=20261217_10"></script>
+  <script defer src="js/map-manager.js?v=20261217_10"></script>
+  <script defer src="js/ticker.js?v=20261217_10"></script>
+  <script defer src="js/alarms.js?v=20261217_10"></script>
+  <script defer src="js/pinned-trips.js?v=20261217_10"></script>
+  <script defer src="js/timetable.js?v=20261217_10"></script>
+  <script defer src="js/search.js?v=20261217_10"></script>
+  <script defer src="js/favorites.js?v=20261217_10"></script>
+  <script defer src="js/detail-expand.js?v=20261217_10"></script>
+  <script defer src="js/app.js?v=20261217_10"></script>
 </body>
 </html>

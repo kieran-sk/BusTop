@@ -384,8 +384,14 @@ class AppController {
     } else {
       delete document.documentElement.dataset.theme;
     }
+    // System bars match the theme background (top bar / nav strip tones).
+    const statusColor = theme === 'hardware' ? '#d3d6da' : '#f8fafc';
+    const navColor = theme === 'hardware' ? '#c1c5ca' : '#f8fafc';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'hardware' ? '#c1c5ca' : '#ffffff');
+    if (meta) meta.setAttribute('content', statusColor);
+    if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBarColors === 'function') {
+      try { window.AndroidBridge.setSystemBarColors(statusColor, navColor); } catch (e) {}
+    }
     this.updateThemeButtonsUI(theme);
     if (!silent) this.triggerHaptic('selection');
   }
