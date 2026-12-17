@@ -255,13 +255,7 @@ class AirportTicker {
       : '<div style="padding: 2rem 1rem; text-align: center;">Φόρτωση αφίξεων…</div>';
     container.innerHTML = `
       <div class="ticker-board">
-        <div class="ticker-board-header">
-          <div class="ticker-board-title">
-            <span class="m3-pulse-dot" style="background: var(--md-sys-color-primary);"></span>
-            ${stopName.toUpperCase()} • ΑΦΙΞΕΙΣ
-          </div>
-        </div>
-        <div class="ticker-rows" style="padding: 0.5rem 0.85rem;">${skeleton}</div>
+        ${skeleton}
       </div>
     `;
     this.startClock();
@@ -914,7 +908,7 @@ class AirportTicker {
     let rowsHtml = '';
     if (this.isLoadingArrivals) {
       rowsHtml = window.DetailExpand
-        ? `<div style="padding: 0.5rem 0.85rem;">${window.DetailExpand.skeletonHtml('stop', 'Ανάκτηση αφίξεων σε πραγματικό χρόνο…')}</div>`
+        ? window.DetailExpand.skeletonHtml('stop', 'Ανάκτηση αφίξεων σε πραγματικό χρόνο…')
         : '<div style="padding: 2rem 1rem; text-align: center;">Φόρτωση αφίξεων…</div>';
     } else if (this.arrivalsError && this.arrivals.length === 0) {
       rowsHtml = `

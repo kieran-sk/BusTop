@@ -1,33 +1,15 @@
-/* Card-to-page expand transition + skeleton handoff */
+/* Card-to-page expand transition + layout-matched skeleton handoff */
 .detail-expand-clone {
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.18);
   will-change: transform, opacity;
 }
-  to { opacity: 1; transform: none; }
-}
 
-.detail-skeleton { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.35rem 0; }
-.detail-skeleton-label { font-size: 0.82rem; font-weight: 700; color: var(--md-sys-color-outline, #64748b); }
-.detail-skeleton-row {
-  display: flex; align-items: center; gap: 0.7rem;
-  padding: 0.7rem 0.85rem; border-radius: 14px;
-  background: var(--md-sys-color-surface-container, #f1f5f9);
-  border: 1px solid var(--md-sys-color-outline-variant, #e2e8f0);
-}
 .sk {
   display: block; border-radius: 8px;
-  background: linear-gradient(100deg, #e2e8f0 40%, #f8fafc 50%, #e2e8f0 60%);
+  background: linear-gradient(100deg, #e2e8f0 40%, #f1f5f9 50%, #e2e8f0 60%);
   background-size: 200% 100%;
   animation: detail-shimmer 1.15s ease-in-out infinite;
 }
-.sk-badge { width: 44px; height: 30px; flex: none; }
-.sk-chip { width: 52px; height: 26px; flex: none; border-radius: 9999px; }
-.sk-due { width: 46px; height: 30px; flex: none; }
-.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
-.sk-line { height: 12px; }
-.sk-wide { width: 72%; }
-.sk-narrow { width: 44%; }
-.sk-grow { flex: 1; }
 @keyframes detail-shimmer {
   from { background-position: 120% 0; }
   to { background-position: -80% 0; }
@@ -35,16 +17,59 @@
 @media (prefers-reduced-motion: reduce) {
   .sk { animation: none; }
 }
-html[data-theme="hardware"] .detail-skeleton-row {
-  border-radius: 4px; border: 2px solid #5b6068;
-  background: linear-gradient(180deg, #f6f7f9, #eef0f3);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.14), 0 1px 0 rgba(255,255,255,0.68);
+
+/* Arrivals skeleton: same card geometry as .ticker-row arrivals */
+.sk-row { cursor: default; }
+.sk-row:hover { border-color: #e2e8f0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); background: #ffffff; }
+.sk-badge { width: 52px; height: 32px; flex: none; }
+.sk-flap { width: 20px; height: 30px; border-radius: 4px; }
+.sk-pill { height: 26px; border-radius: 9999px; }
+.sk-advice { width: 64px; height: 28px; }
+.sk-icon { width: 24px; height: 24px; border-radius: 50%; }
+
+/* Timetable skeleton: same card geometry as the rendered timetable */
+.sk-card {
+  margin-bottom: 1.5rem;
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
 }
+.sk-segmented {
+  display: flex; gap: 0.4rem; margin-bottom: 1.25rem;
+  background: var(--md-sys-color-surface-container);
+  padding: 4px; border-radius: 9999px; max-width: 480px;
+}
+.sk-segment { flex: 1; height: 34px; border-radius: 9999px; }
+.sk-day-chips { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+.sk-day-chip { width: 92px; height: 32px; border-radius: 9999px; }
+.sk-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.25rem;
+}
+.sk-panel {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px; padding: 0.85rem;
+}
+.sk-panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.5rem; padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.sk-trip-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 0.85rem; border-radius: 8px; margin-bottom: 0.3rem;
+  background: #ffffff; border: 1px solid #e2e8f0;
+}
+
 html[data-theme="hardware"] .sk {
   border-radius: 3px;
   background: linear-gradient(100deg, #c9cdd2 40%, #eef0f3 50%, #c9cdd2 60%);
   background-size: 200% 100%;
 }
+html[data-theme="hardware"] .sk-pill,
+html[data-theme="hardware"] .sk-segment,
+html[data-theme="hardware"] .sk-day-chip { border-radius: 4px; }
 html[data-theme="hardware"] .detail-expand-clone {
   box-shadow: 0 18px 40px rgba(20, 22, 26, 0.4), inset 0 1px 0 rgba(255,255,255,0.8);
 }

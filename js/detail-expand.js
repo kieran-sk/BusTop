@@ -18,14 +18,79 @@
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  function skeletonHtml(kind, label) {
-    const rows = kind === 'line' ? 3 : 4;
+  /**
+   * Skeleton replicas of the destination layouts, built from the same
+   * classes/sizes as the real content so nothing shifts on handoff:
+   *  - 'stop': line filter bar + arrival cards (badge, destination,
+   *    split-flap due digits, route subline, advice pill, action icons)
+   *  - 'line': timetable card (badge/title header, segmented control,
+   *    day chips, both direction panels with trip rows)
+   */
+  function skeletonHtml(kind, label, lineId) {
+    const widths = [[58, 82], [72, 64], [46, 76], [64, 58]];
     let html = '<div class="detail-skeleton" role="status" aria-label="' + (label || 'Φόρτωση…') + '">';
-    if (label) html += '<div class="detail-skeleton-label">' + label + '</div>';
-    for (let i = 0; i < rows; i++) {
-      html += kind === 'line'
-        ? '<div class="detail-skeleton-row"><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-line sk-grow"></span></div>'
-        : '<div class="detail-skeleton-row"><span class="sk sk-badge"></span><span class="sk-lines"><span class="sk sk-line sk-wide"></span><span class="sk sk-line sk-narrow"></span></span><span class="sk sk-due"></span></div>';
+    if (kind === 'line') {
+      const panel = (badgeW) => `
+        <div class="sk-panel">
+          <div class="sk-panel-head">
+            <span class="sk" style="width:52%;height:13px"></span>
+            <span class="sk" style="width:${badgeW}px;height:18px;border-radius:9999px"></span>
+          </div>
+          ${[0, 1, 2, 3, 4].map(i => `
+          <div class="sk-trip-row">
+            <span class="sk" style="width:52px;height:16px"></span>
+            <span class="sk" style="width:${[64, 44, 52, 44, 58][i]}px;height:11px"></span>
+          </div>`).join('')}
+        </div>`;
+      html += `
+      <div class="m3-card sk-card" aria-hidden="true">
+        <div style="margin-bottom:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:0.4rem">
+            <span class="ticker-line-badge" style="font-size:1.05rem">${lineId || ''}</span>
+            <span class="sk" style="width:24px;height:24px;border-radius:50%"></span>
+          </div>
+          <span class="sk" style="width:68%;height:20px;margin-bottom:0.45rem"></span>
+          <span class="sk" style="width:42%;height:12px"></span>
+        </div>
+        <div class="sk-segmented">
+          <span class="sk sk-segment"></span><span class="sk sk-segment"></span><span class="sk sk-segment"></span>
+        </div>
+        <div class="sk-day-chips">
+          <span class="sk sk-day-chip"></span><span class="sk sk-day-chip"></span><span class="sk sk-day-chip"></span>
+        </div>
+        <div class="sk-panels">${panel(64)}${panel(72)}</div>
+      </div>`;
+    } else {
+      html += `
+      <div class="ticker-filter-bar" aria-hidden="true">
+        <span class="ticker-filter-label">Γραμμές:</span>
+        <div class="ticker-filter-pills">
+          <span class="sk sk-pill" style="width:58px"></span>
+          <span class="sk sk-pill" style="width:46px"></span>
+          <span class="sk sk-pill" style="width:46px"></span>
+        </div>
+      </div>
+      <div class="ticker-rows" aria-hidden="true">
+      ${widths.map(([title, sub]) => `
+        <div class="ticker-row sk-row">
+          <div class="ticker-row-top" style="align-items:center;justify-content:space-between;gap:0.65rem">
+            <div style="display:flex;align-items:center;gap:0.65rem;flex:1;min-width:0">
+              <span class="sk sk-badge"></span>
+              <span class="sk" style="width:${title}%;height:15px"></span>
+            </div>
+            <div class="split-flap-board">
+              <span class="sk sk-flap"></span><span class="sk sk-flap"></span>
+            </div>
+          </div>
+          <span class="sk" style="width:${sub}%;height:11px;margin-top:8px"></span>
+          <div class="ticker-row-bottom" style="margin-top:0.45rem;padding-top:0.45rem;border-top:1px dashed var(--md-sys-color-outline-variant,#e2e8f0);display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+            <span class="sk sk-advice"></span>
+            <span style="display:flex;align-items:center;gap:0.75rem">
+              <span class="sk sk-icon"></span><span class="sk sk-icon"></span>
+            </span>
+          </div>
+        </div>`).join('')}
+      </div>`;
     }
     return html + '</div>';
   }

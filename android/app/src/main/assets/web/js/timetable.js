@@ -60,15 +60,9 @@ class TimetableManager {
     if (!container) return;
 
     // Skeleton rows hold the timetable layout until render() hands off.
-    const skeleton = window.DetailExpand
-      ? window.DetailExpand.skeletonHtml('line', `Φόρτωση δρομολογίου & στάσεων Γραμμής ${lineId || lineCode}…`)
+    container.innerHTML = window.DetailExpand
+      ? window.DetailExpand.skeletonHtml('line', `Φόρτωση δρομολογίου & στάσεων Γραμμής ${lineId || lineCode}…`, lineId || lineCode)
       : '<div style="padding: 2rem 1rem; text-align: center;">Φόρτωση δρομολογίου…</div>';
-    container.innerHTML = `
-      <div class="m3-card" style="padding: 1rem;">
-        <div class="ticker-board-title" style="margin-bottom: 0.75rem;">ΓΡΑΜΜΗ ${lineId || lineCode}</div>
-        ${skeleton}
-      </div>
-    `;
 
     try {
       const [timetableData, routes] = await Promise.all([
