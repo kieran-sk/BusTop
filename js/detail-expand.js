@@ -239,8 +239,10 @@
     const dy = from.top - to.top;
     const sx = from.width / to.width;
     const sy = from.height / to.height;
-    const duration = 1050;
-    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const duration = 1100;
+    // Ease-in-out, NOT ease-out: front-loaded easing does most of the
+    // motion in the first frames and reads as a snap however long it runs.
+    const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
     const isHardware = document.documentElement.dataset.theme === 'hardware';
     const frameColor = isHardware ? '#163366' : '#005ac1';
     const fromRadius = getComputedStyle(card).borderTopLeftRadius;
@@ -255,7 +257,7 @@
     target.style.opacity = '0';
     const grow = clone.animate([
       { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 1, borderRadius: fromRadius },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, borderRadius: toRadius, offset: 0.78 },
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, borderRadius: toRadius, offset: 0.85 },
       { transform: 'translate(0, 0) scale(1, 1)', opacity: 0, borderRadius: toRadius }
     ], { duration, easing, fill: 'forwards' });
     target.animate([
@@ -263,6 +265,16 @@
       { opacity: 0, offset: 0.6 },
       { opacity: 1 }
     ], { duration, easing, fill: 'forwards' });
+
+    // The destination page fades in under the travelling frame instead
+    // of swapping in instantly behind it.
+    const section = target.closest('section');
+    if (section) {
+      section.animate([
+        { opacity: 0 },
+        { opacity: 1 }
+      ], { duration: 700, delay: 250, easing: 'ease-out', fill: 'backwards' });
+    }
 
     // Details below the header reveal in sequence once the frame lands.
     const siblings = [];
