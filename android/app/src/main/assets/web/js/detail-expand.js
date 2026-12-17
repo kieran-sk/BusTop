@@ -239,7 +239,7 @@
     const dy = from.top - to.top;
     const sx = from.width / to.width;
     const sy = from.height / to.height;
-    const duration = 380;
+    const duration = 650;
     const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
     target.style.opacity = '0';
