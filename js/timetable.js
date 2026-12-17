@@ -616,7 +616,7 @@ class TimetableManager {
         </div>
 
         <!-- View Mode Segmented Control: Schedule vs Stops vs Route Map -->
-        <div style="display: flex; gap: 0.4rem; margin-bottom: 1.25rem; background: var(--md-sys-color-surface-container); padding: 4px; border-radius: 9999px; max-width: 480px; overflow-x: auto;">
+        <div class="segmented-frame" style="display: flex; gap: 0.4rem; margin-bottom: 1.25rem; background: var(--md-sys-color-surface-container); padding: 4px; border-radius: 9999px; max-width: 480px; overflow-x: auto;">
           <button class="m3-btn ${isScheduleMode ? 'm3-btn-primary' : 'm3-btn-tonal'}" style="flex: 1; padding: 0.45rem 0.8rem; font-size: 0.82rem; border-radius: 9999px; white-space: nowrap;" onclick="window.Timetable.setViewMode('schedule')">
             🕒 Ωράρια
           </button>

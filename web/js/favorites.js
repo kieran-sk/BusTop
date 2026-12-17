@@ -177,7 +177,7 @@ class FavoritesManager {
     // Segmented tab selector header differentiating Lines and Stops
     const tabsHeaderHtml = `
       <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
-        <div style="display: flex; gap: 0.4rem; background: var(--md-sys-color-surface-container); padding: 4px; border-radius: 9999px; max-width: 420px; flex: 1;">
+        <div class="segmented-frame" style="display: flex; gap: 0.4rem; background: var(--md-sys-color-surface-container); padding: 4px; border-radius: 9999px; max-width: 420px; flex: 1;">
           <button class="m3-btn ${this.activeFilter === 'all' ? 'm3-btn-primary' : 'm3-btn-tonal'}" style="flex: 1; padding: 0.4rem 0.6rem; font-size: 0.8rem; border-radius: 9999px;" onclick="window.Favorites.setFilter('all')">
             Όλα (${totalAll})
           </button>

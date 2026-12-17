@@ -84,3 +84,8 @@ html[data-theme="hardware"] .detail-expand-clone {
   background-position: 120% 0;
   animation: detail-shimmer 1.6s ease-in-out 1s infinite;
 }
+
+/* Selector pills: compact horizontal size in both themes */
+.ticker-filter-pill { padding: 3px 8px; font-size: 0.74rem; }
+.segmented-frame .m3-btn { padding: 0.36rem 0.55rem; font-size: 0.78rem; }
+.m3-filter-chip { padding: 0.32rem 0.7rem; font-size: 0.78rem; }

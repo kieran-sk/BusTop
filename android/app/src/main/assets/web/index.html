@@ -36,10 +36,10 @@
 
 
   <!-- Stylesheets (Relative paths with cache-busting for PWA updates) -->
-  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_8">
-  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_8">
-  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_8">
-  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_8">
+  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_9">
+  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_9">
+  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_9">
+  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_9">
   <script>
     // Apply the stored theme before first paint (no flash of Clean).
     try {
@@ -167,15 +167,15 @@
       </div>
 
       <!-- Arrival Options: Day + Filter inline -->
-      <div id="arrivals-options-bar" style="display: none; align-items: stretch; flex-wrap: nowrap; gap: 0.4rem; width: 100%; box-sizing: border-box; margin-bottom: 0.75rem; padding: 0;">
-        <div style="display: flex; flex: 2 1 0; min-width: 0; background: var(--md-sys-color-surface-container); padding: 3px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
-          <button id="day-today-btn" class="m3-btn m3-btn-primary" style="flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0.3rem 0.25rem; font-size: 0.78rem; border-radius: 9999px;" onclick="window.App.setArrivalsDay('today')">Σήμερα</button>
-          <button id="day-tomorrow-btn" class="m3-btn m3-btn-tonal" style="flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0.3rem 0.25rem; font-size: 0.78rem; border-radius: 9999px;" onclick="window.App.setArrivalsDay('tomorrow')">Αύριο</button>
+      <div id="arrivals-options-bar" style="display: none; align-items: stretch; flex-wrap: nowrap; gap: 0.35rem; width: fit-content; max-width: 100%; box-sizing: border-box; margin-bottom: 0.75rem; padding: 0;">
+        <div class="segmented-frame" style="display: flex; flex: 0 1 auto; min-width: 0; background: var(--md-sys-color-surface-container); padding: 3px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
+          <button id="day-today-btn" class="m3-btn m3-btn-primary" style="flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 0.28rem 0.55rem; font-size: 0.74rem; border-radius: 9999px;" onclick="window.App.setArrivalsDay('today')">Σήμερα</button>
+          <button id="day-tomorrow-btn" class="m3-btn m3-btn-tonal" style="flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 0.28rem 0.55rem; font-size: 0.74rem; border-radius: 9999px;" onclick="window.App.setArrivalsDay('tomorrow')">Αύριο</button>
         </div>
-        <div style="display: flex; flex: 3 1 0; min-width: 0; background: var(--md-sys-color-surface-container); padding: 3px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
-          <button id="filter-all-btn" class="m3-btn m3-btn-primary" style="flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0.3rem 0.25rem; font-size: 0.75rem; border-radius: 9999px;" onclick="window.Ticker.setModeFilter('all')">Όλα</button>
-          <button id="filter-live-btn" class="m3-btn m3-btn-tonal" style="flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0.3rem 0.25rem; font-size: 0.75rem; border-radius: 9999px;" onclick="window.Ticker.setModeFilter('live')">Ζωντανά</button>
-          <button id="filter-sched-btn" class="m3-btn m3-btn-tonal" style="flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0.3rem 0.25rem; font-size: 0.75rem; border-radius: 9999px;" onclick="window.Ticker.setModeFilter('scheduled')">Προγρ.</button>
+        <div class="segmented-frame" style="display: flex; flex: 0 1 auto; min-width: 0; background: var(--md-sys-color-surface-container); padding: 3px; border-radius: 9999px; border: 1px solid var(--md-sys-color-outline-variant);">
+          <button id="filter-all-btn" class="m3-btn m3-btn-primary" style="flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 0.28rem 0.5rem; font-size: 0.72rem; border-radius: 9999px;" onclick="window.Ticker.setModeFilter('all')">Όλα</button>
+          <button id="filter-live-btn" class="m3-btn m3-btn-tonal" style="flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 0.28rem 0.5rem; font-size: 0.72rem; border-radius: 9999px;" onclick="window.Ticker.setModeFilter('live')">Ζωντανά</button>
+          <button id="filter-sched-btn" class="m3-btn m3-btn-tonal" style="flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 0.28rem 0.5rem; font-size: 0.72rem; border-radius: 9999px;" onclick="window.Ticker.setModeFilter('scheduled')">Προγρ.</button>
         </div>
       </div>
 
@@ -804,15 +804,15 @@
 
   <!-- Scripts (Cache-busted with defer for non-blocking execution) -->
   <script src="js/noto-3d-emoji.js?v=20261022_1945"></script>
-  <script defer src="js/api.js?v=20261217_8"></script>
-  <script defer src="js/map-manager.js?v=20261217_8"></script>
-  <script defer src="js/ticker.js?v=20261217_8"></script>
-  <script defer src="js/alarms.js?v=20261217_8"></script>
-  <script defer src="js/pinned-trips.js?v=20261217_8"></script>
-  <script defer src="js/timetable.js?v=20261217_8"></script>
-  <script defer src="js/search.js?v=20261217_8"></script>
-  <script defer src="js/favorites.js?v=20261217_8"></script>
-  <script defer src="js/detail-expand.js?v=20261217_8"></script>
-  <script defer src="js/app.js?v=20261217_8"></script>
+  <script defer src="js/api.js?v=20261217_9"></script>
+  <script defer src="js/map-manager.js?v=20261217_9"></script>
+  <script defer src="js/ticker.js?v=20261217_9"></script>
+  <script defer src="js/alarms.js?v=20261217_9"></script>
+  <script defer src="js/pinned-trips.js?v=20261217_9"></script>
+  <script defer src="js/timetable.js?v=20261217_9"></script>
+  <script defer src="js/search.js?v=20261217_9"></script>
+  <script defer src="js/favorites.js?v=20261217_9"></script>
+  <script defer src="js/detail-expand.js?v=20261217_9"></script>
+  <script defer src="js/app.js?v=20261217_9"></script>
 </body>
 </html>
