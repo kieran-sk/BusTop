@@ -197,187 +197,63 @@
       if (typeof navigate === 'function') navigate();
       return;
     }
-    const from = card.getBoundingClientRect();
-    if (!from.width || !from.height) { navigate(); return; }
+    // Total fade with a blank beat in between: the card and detail
+    // header have different formats, so morphing between them jars.
+    // Fade the current page out, hold on the plain background briefly,
+    // then fade the destination in with its skeleton, and fade the
+    // skeleton out to the data.
+    const fromSection = card.closest('section');
+    const fadeOut = { duration: 180, easing: 'ease-in', fill: 'forwards' };
+    card.animate([{ opacity: 1 }, { opacity: 0 }], fadeOut);
+    if (fromSection) fromSection.animate([{ opacity: 1 }, { opacity: 0 }], fadeOut);
 
-    const clone = card.cloneNode(true);
-    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-    clone.removeAttribute('id');
-    clone.removeAttribute('onclick');
-    clone.classList.add('detail-expand-clone');
-    clone.setAttribute('aria-hidden', 'true');
+    setTimeout(() => {
+      navigate();
+      if (window.Search && typeof window.Search.hideDropdown === 'function') {
+        window.Search.hideDropdown();
+      }
+      window.scrollTo(0, 0);
+      if (fromSection) fromSection.getAnimations().forEach(a => a.cancel());
 
-    // Destination page renders underneath (with its skeleton state).
-    navigate();
-    if (window.Search && typeof window.Search.hideDropdown === 'function') {
-      window.Search.hideDropdown();
-    }
-    window.scrollTo(0, 0);
+      const target = targetSelector ? document.querySelector(targetSelector) : null;
+      const section = target ? target.closest('section') : null;
+      if (!target || !section) return;
+      const to = target.getBoundingClientRect();
+      const isHardware = document.documentElement.dataset.theme === 'hardware';
 
-    const target = targetSelector ? document.querySelector(targetSelector) : null;
-    const to = target ? target.getBoundingClientRect() : null;
-    if (!target || !to.width || !to.height) return;
+      // Destination fades in from the blank.
+      section.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 280, easing: 'ease-out', fill: 'backwards' });
 
-    Object.assign(clone.style, {
-      position: 'fixed',
-      left: from.left + 'px',
-      top: from.top + 'px',
-      width: from.width + 'px',
-      height: from.height + 'px',
-      margin: '0',
-      zIndex: '4000',
-      pointerEvents: 'none',
-      overflow: 'hidden',
-      boxSizing: 'border-box',
-      transformOrigin: '0 0',
-      willChange: 'left, top, width, height, opacity'
-    });
-    document.body.appendChild(clone);
-    activeClone = clone;
-
-    const dx = from.left - to.left;
-    const dy = from.top - to.top;
-    const sx = from.width / to.width;
-    const sy = from.height / to.height;
-    const duration = 700;
-    // Ease-in-out, NOT ease-out: front-loaded easing does most of the
-    // motion in the first frames and reads as a snap however long it runs.
-    const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
-    const isHardware = document.documentElement.dataset.theme === 'hardware';
-    const frameColor = getComputedStyle(card).borderTopColor;
-    const fromRadius = getComputedStyle(card).borderTopLeftRadius;
-    const toRadius = getComputedStyle(target).borderTopLeftRadius;
-
-    // The expanding frame itself is the show: a clear border + shadow
-    // travels and grows from the tapped card to the page header, and the
-    // real header/details reveal inside it as it lands.
-    clone.style.boxShadow = '0 18px 44px rgba(15, 23, 42, 0.35)';
-
-    target.style.opacity = '0';
-    // Geometry animation, not scale: the card content reflows inside the
-    // growing box instead of being squished by a transform.
-    const grow = clone.animate([
-      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1, borderRadius: fromRadius },
-      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', opacity: 1, borderRadius: toRadius, offset: 0.85 },
-      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', opacity: 0, borderRadius: toRadius }
-    ], { duration, easing, fill: 'forwards' });
-    target.animate([
-      { opacity: 0 },
-      { opacity: 0, offset: 0.85 },
-      { opacity: 1 }
-    ], { duration, easing, fill: 'forwards' });
-
-    // The destination page fades in under the travelling frame instead
-    // of swapping in instantly behind it.
-    const section = target.closest('section');
-    if (section) {
-      section.animate([
+      // Skeleton holds over the content area, then fades to the data.
+      const navBar = document.querySelector('.m3-nav-bar');
+      const navTop = navBar ? navBar.getBoundingClientRect().top : window.innerHeight;
+      const overlay = document.createElement('div');
+      overlay.setAttribute('aria-hidden', 'true');
+      const kind = (targetSelector && targetSelector.indexOf('timetable') !== -1) ? 'line' : 'stop';
+      overlay.innerHTML = skeletonHtml(kind, '');
+      Object.assign(overlay.style, {
+        position: 'fixed',
+        left: to.left + 'px',
+        top: (to.bottom + 10) + 'px',
+        width: to.width + 'px',
+        height: Math.max(120, navTop - to.bottom - 20) + 'px',
+        background: isHardware ? '#d7dade' : 'var(--md-sys-color-surface, #f8fafc)',
+        zIndex: '3998',
+        pointerEvents: 'none',
+        overflow: 'hidden',
+        boxSizing: 'border-box'
+      });
+      document.body.appendChild(overlay);
+      const overlayAnim = overlay.animate([
         { opacity: 0 },
-        { opacity: 1 }
-      ], { duration: 500, delay: 0, easing: 'ease-out', fill: 'backwards' });
-    }
-
-    // Expanding frame: the card's border grows to fill the page — bottom
-    // edge travelling to just above the nav bar — and the details load
-    // inside it. Laid out once at full size, transform-only playback.
-    const navBar = document.querySelector('.m3-nav-bar');
-    const navTop = navBar ? navBar.getBoundingClientRect().top : window.innerHeight;
-    const frameTo = {
-      left: to.left,
-      top: to.top,
-      width: to.width,
-      height: Math.max(to.height, navTop - to.top - 10)
-    };
-    const frame = document.createElement('div');
-    frame.setAttribute('aria-hidden', 'true');
-    Object.assign(frame.style, {
-      position: 'fixed',
-      left: from.left + 'px',
-      top: from.top + 'px',
-      width: from.width + 'px',
-      height: from.height + 'px',
-      border: '2px solid ' + frameColor,
-      borderRadius: toRadius,
-      boxShadow: '0 18px 44px rgba(15, 23, 42, 0.28)',
-      zIndex: '3999',
-      pointerEvents: 'none',
-      boxSizing: 'border-box',
-      transformOrigin: '0 0',
-      willChange: 'left, top, width, height, opacity'
-    });
-    document.body.appendChild(frame);
-    const frameAnim = frame.animate([
-      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1, borderRadius: fromRadius },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, borderRadius: toRadius, offset: 0.85 },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 0, borderRadius: toRadius }
-    ], { duration, easing, fill: 'forwards' });
-    if (frameAnim.finished) frameAnim.finished.then(() => frame.remove()).catch(() => frame.remove());
-    setTimeout(() => frame.remove(), duration + 200);
-
-    // Only skeletons inside the growing border: clip the destination
-    // page to the frame rect for the whole growth, and hold a skeleton
-    // overlay over the content area so real data that arrives early
-    // stays hidden until the growing is done.
-    if (section) {
-      const sr = section.getBoundingClientRect();
-      const insetFor = r => `inset(${Math.max(0, r.top - sr.top)}px ${Math.max(0, sr.right - r.right)}px ${Math.max(0, sr.bottom - r.bottom)}px ${Math.max(0, r.left - sr.left)}px)`;
-      const clipAnim = section.animate([
-        { clipPath: insetFor(from) },
-        { clipPath: insetFor({ top: frameTo.top, left: frameTo.left, right: frameTo.left + frameTo.width, bottom: frameTo.top + frameTo.height }), offset: 0.85 },
-        { clipPath: 'inset(0px 0px 0px 0px)' }
-      ], { duration, easing, fill: 'forwards' });
-      const clearClip = () => { try { clipAnim.cancel(); } catch (e) {} section.style.clipPath = ''; };
-      if (clipAnim.finished) clipAnim.finished.then(clearClip).catch(clearClip);
-      setTimeout(clearClip, duration + 200);
-    }
-    const overlay = document.createElement('div');
-    overlay.setAttribute('aria-hidden', 'true');
-    const kind = (targetSelector && targetSelector.indexOf('timetable') !== -1) ? 'line' : 'stop';
-    overlay.innerHTML = skeletonHtml(kind, '');
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      left: from.left + 'px',
-      top: from.top + 'px',
-      width: from.width + 'px',
-      height: from.height + 'px',
-      paddingTop: (to.height + 14) + 'px',
-      background: isHardware ? '#d7dade' : 'var(--md-sys-color-surface, #f8fafc)',
-      zIndex: '3998',
-      pointerEvents: 'none',
-      overflow: 'hidden',
-      boxSizing: 'border-box',
-      willChange: 'left, top, width, height, opacity'
-    });
-    document.body.appendChild(overlay);
-    // Handover is a fade: the skeleton holds through the growth, then
-    // fades out over ~300ms so the data fades in underneath it.
-    const overlayAnim = overlay.animate([
-      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1 },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.6 },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.7, easing: 'ease-out' },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 0 }
-    ], { duration: duration + 300, easing, fill: 'forwards' });
-    if (overlayAnim.finished) overlayAnim.finished.then(() => overlay.remove()).catch(() => overlay.remove());
-    setTimeout(() => overlay.remove(), duration + 500);
-
-    // Details below the header reveal in sequence once the frame lands.
-    const siblings = [];
-    let sib = target.nextElementSibling;
-    while (sib && siblings.length < 6) { siblings.push(sib); sib = sib.nextElementSibling; }
-    siblings.forEach((el, i) => {
-      if (el.offsetParent === null && getComputedStyle(el).display === 'none') return;
-      el.animate([
-        { opacity: 0, transform: 'translateY(14px)' },
-        { opacity: 1, transform: 'translateY(0)' }
-      ], { duration: 450, delay: 60 + i * 70, easing, fill: 'backwards' });
-    });
-
-    const done = () => {
-      clearClone();
-      target.style.opacity = '';
-    };
-    if (grow.finished) grow.finished.then(done).catch(done);
-    activeTimer = setTimeout(done, duration + 120);
+        { opacity: 1, offset: 0.25 },
+        { opacity: 1, offset: 0.65, easing: 'ease-out' },
+        { opacity: 0 }
+      ], { duration: 950, easing: 'ease-in-out', fill: 'forwards' });
+      if (overlayAnim.finished) overlayAnim.finished.then(() => overlay.remove()).catch(() => overlay.remove());
+      setTimeout(() => overlay.remove(), 1200);
+    }, 320); // 180ms fade out + 140ms blank
   }
 
   window.DetailExpand = { skeletonHtml, sourceCard, expandToPage };
