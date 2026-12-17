@@ -60,6 +60,9 @@
 }
 .sk-trip-row {
   display: flex; align-items: center; justify-content: space-between;
+  /* Same outer height as a real .timetable-trip-row (1.05rem time text
+     + 0.6rem vertical padding + borders) so rows do not shift. */
+  min-height: 44px; box-sizing: border-box;
   padding: 0.6rem 0.85rem; border-radius: 8px; margin-bottom: 0.3rem;
   background: #ffffff; border: 1px solid #e2e8f0;
 }
@@ -98,3 +101,12 @@ html[data-theme="hardware"] .detail-expand-clone {
   padding: 0.4rem 0.3rem; white-space: nowrap;
 }
 .m3-filter-chip { max-width: 100%; }
+
+/* Skeleton snapshot held over real content during the ~300ms handover
+   fade: opaque, top-aligned, exactly where the skeleton was. */
+.detail-handoff-snapshot {
+  position: absolute; top: 0; left: 0; width: 100%;
+  z-index: 5; pointer-events: none; overflow: hidden;
+  background: var(--md-sys-color-surface, #f8fafc);
+}
+html[data-theme="hardware"] .detail-handoff-snapshot { background: #d7dade; }

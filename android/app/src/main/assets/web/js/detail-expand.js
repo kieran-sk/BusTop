@@ -168,6 +168,34 @@
     return html + '</div>';
   }
 
+
+  /**
+   * Skeleton-to-data handover without a jump: keep an opaque snapshot of
+   * the skeleton exactly where it is, render the real content underneath
+   * it (top-aligned, same container), then fade the snapshot out over
+   * ~300ms. Rows never move; only opacity changes. No-op (plain render)
+   * when the container is not showing a skeleton.
+   */
+  function handoff(container, applyHtml) {
+    if (!container || typeof applyHtml !== 'function') return;
+    const skeleton = container.querySelector(':scope > .detail-skeleton, :scope > .ticker-board > .detail-skeleton');
+    if (!skeleton || prefersReducedMotion() || !container.animate) { applyHtml(); return; }
+    container.querySelectorAll(':scope > .detail-handoff-snapshot').forEach(n => n.remove());
+    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+    const snapshot = document.createElement('div');
+    snapshot.className = 'detail-handoff-snapshot';
+    snapshot.setAttribute('aria-hidden', 'true');
+    snapshot.innerHTML = container.innerHTML;
+    snapshot.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    applyHtml();
+    container.appendChild(snapshot);
+    const fade = snapshot.animate([{ opacity: 1 }, { opacity: 0 }],
+      { duration: 300, easing: 'ease-out', fill: 'forwards' });
+    const done = () => snapshot.remove();
+    if (fade.finished) fade.finished.then(done).catch(done);
+    setTimeout(done, 450);
+  }
+
   /** The card element a tap came from, or null for programmatic calls. */
   function sourceCard(sourceEl) {
     let el = sourceEl || null;
@@ -273,15 +301,7 @@
       { opacity: 1 }
     ], { duration, easing, fill: 'forwards' });
 
-    // The destination page fades in under the travelling frame instead
-    // of swapping in instantly behind it.
     const section = target.closest('section');
-    if (section) {
-      section.animate([
-        { opacity: 0 },
-        { opacity: 1 }
-      ], { duration: 500, delay: 0, easing: 'ease-out', fill: 'backwards' });
-    }
 
     // Expanding frame: the card's border grows to fill the page — bottom
     // edge travelling to just above the nav bar — and the details load
@@ -336,33 +356,56 @@
       if (clipAnim.finished) clipAnim.finished.then(clearClip).catch(clearClip);
       setTimeout(clearClip, duration + 200);
     }
+    // Opaque skeleton cover, stationary and aligned pixel-for-pixel with
+    // the destination content container, revealed by the growing clip.
+    // It must not travel or be offset: a moving/misaligned skeleton over
+    // the real rows is what produced the ghosting/jump on handover.
     const overlay = document.createElement('div');
     overlay.setAttribute('aria-hidden', 'true');
     const kind = (targetSelector && targetSelector.indexOf('timetable') !== -1) ? 'line' : 'stop';
-    overlay.innerHTML = skeletonHtml(kind, '');
+    const contentEl = document.getElementById(kind === 'line' ? 'timetable-container' : 'ticker-container');
+    const contentRect = contentEl ? contentEl.getBoundingClientRect() : to;
+    const coverTop = Math.max(frameTo.top, Math.min(contentRect.top, frameTo.top + frameTo.height));
+    const inner = document.createElement('div');
+    inner.innerHTML = skeletonHtml(kind, '');
+    Object.assign(inner.style, {
+      position: 'absolute',
+      left: (contentRect.left - frameTo.left) + 'px',
+      top: (contentRect.top - coverTop) + 'px',
+      width: contentRect.width + 'px'
+    });
+    overlay.appendChild(inner);
     Object.assign(overlay.style, {
       position: 'fixed',
-      left: from.left + 'px',
-      top: from.top + 'px',
-      width: from.width + 'px',
-      height: from.height + 'px',
-      paddingTop: (to.height + 14) + 'px',
+      left: frameTo.left + 'px',
+      top: coverTop + 'px',
+      width: frameTo.width + 'px',
+      height: (frameTo.top + frameTo.height - coverTop) + 'px',
       background: isHardware ? '#d7dade' : 'var(--md-sys-color-surface, #f8fafc)',
       zIndex: '3998',
       pointerEvents: 'none',
       overflow: 'hidden',
       boxSizing: 'border-box',
-      willChange: 'left, top, width, height, opacity'
+      willChange: 'clip-path, opacity'
     });
     document.body.appendChild(overlay);
-    // Handover is a fade: the skeleton holds through the growth, then
-    // fades out over ~300ms so the data fades in underneath it.
-    const overlayAnim = overlay.animate([
-      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 0 },
+    // Blank beat inside the growing border, then the skeleton fades in;
+    // the cover itself is opaque from the first frame so early data
+    // never ghosts through it.
+    inner.animate([
+      { opacity: 0 },
       { opacity: 0, offset: 0.32 },
       { opacity: 1, offset: 0.52 },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.7, easing: 'ease-out' },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 0 }
+      { opacity: 1 }
+    ], { duration, easing, fill: 'forwards' });
+    const coverRect = { top: coverTop, left: frameTo.left, right: frameTo.left + frameTo.width, bottom: frameTo.top + frameTo.height };
+    const insetForCover = r => `inset(${Math.max(0, r.top - coverRect.top)}px ${Math.max(0, coverRect.right - r.right)}px ${Math.max(0, coverRect.bottom - r.bottom)}px ${Math.max(0, r.left - coverRect.left)}px)`;
+    // Handover is a fade: the skeleton holds through the growth, then
+    // fades out over ~300ms over data already in its final position.
+    const overlayAnim = overlay.animate([
+      { clipPath: insetForCover(from), opacity: 1 },
+      { clipPath: insetForCover(coverRect), opacity: 1, offset: 0.7 },
+      { clipPath: insetForCover(coverRect), opacity: 0 }
     ], { duration: duration + 300, easing, fill: 'forwards' });
     if (overlayAnim.finished) overlayAnim.finished.then(() => overlay.remove()).catch(() => overlay.remove());
     setTimeout(() => overlay.remove(), duration + 500);
@@ -374,8 +417,8 @@
     siblings.forEach((el, i) => {
       if (el.offsetParent === null && getComputedStyle(el).display === 'none') return;
       el.animate([
-        { opacity: 0, transform: 'translateY(14px)' },
-        { opacity: 1, transform: 'translateY(0)' }
+        { opacity: 0 },
+        { opacity: 1 }
       ], { duration: 400, delay: 340 + i * 60, easing, fill: 'backwards' });
     });
 
@@ -387,5 +430,5 @@
     activeTimer = setTimeout(done, duration + 120);
   }
 
-  window.DetailExpand = { skeletonHtml, sourceCard, expandToPage };
+  window.DetailExpand = { skeletonHtml, sourceCard, expandToPage, handoff };
 })();

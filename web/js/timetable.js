@@ -586,7 +586,7 @@ class TimetableManager {
       displayTitle = displayTitle.replace(/\s*\(\s*ΚΥΚΛΙΚΗ\s*\)/gi, '').trim();
     }
 
-    container.innerHTML = `
+    const applyHtml = () => { container.innerHTML = `
       <div class="m3-card" style="margin-bottom: ${isMapMode ? '0.5rem' : '1.5rem'}; background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);">
         <!-- Header -->
         <div style="margin-bottom: 1rem;">
@@ -641,36 +641,29 @@ class TimetableManager {
 
         ${mainContentHtml}
       </div>
-    `;
+    `; };
+    if (window.DetailExpand && window.DetailExpand.handoff) window.DetailExpand.handoff(container, applyHtml);
+    else applyHtml();
 
     if (isMapMode) {
       setTimeout(() => this.initRouteMap(), 80);
     } else if (isScheduleMode) {
-      setTimeout(() => {
-        try {
-          const nextTripRows = container.querySelectorAll('.is-next-trip');
-          if (nextTripRows && nextTripRows.length > 0) {
-            nextTripRows.forEach(el => {
-              const scrollParent = el.closest('div[style*="overflow-y"]') || el.parentElement;
-              if (scrollParent) {
-                // Calculate position inside parent scroll container
-                const parentRect = scrollParent.getBoundingClientRect();
-                const elRect = el.getBoundingClientRect();
-                const relativeTop = elRect.top - parentRect.top;
-                const targetScroll = scrollParent.scrollTop + relativeTop - (scrollParent.clientHeight / 2) + (el.clientHeight / 2);
-                scrollParent.scrollTo({
-                  top: Math.max(0, targetScroll),
-                  behavior: 'smooth'
-                });
-              } else {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }
-            });
-          }
-        } catch (e) {
-          console.warn('Could not auto-scroll to next trip:', e);
-        }
-      }, 100);
+      // Position the next trip instantly, while the skeleton cover /
+      // handover fade is still over the panel. A delayed smooth scroll
+      // after reveal is the visible "jump" through past departures.
+      try {
+        container.querySelectorAll('.is-next-trip').forEach(el => {
+          const scrollParent = el.closest('div[style*="overflow-y"]');
+          if (!scrollParent) return;
+          const parentRect = scrollParent.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          const relativeTop = elRect.top - parentRect.top;
+          scrollParent.scrollTop = Math.max(0,
+            scrollParent.scrollTop + relativeTop - (scrollParent.clientHeight / 2) + (el.clientHeight / 2));
+        });
+      } catch (e) {
+        console.warn('Could not position next trip:', e);
+      }
     }
   }
 }

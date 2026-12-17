@@ -1010,7 +1010,7 @@ class AirportTicker {
       `;
     }
 
-    container.innerHTML = `
+    const applyHtml = () => { container.innerHTML = `
       <div class="ticker-board">
         ${filterBarHtml}
 
@@ -1018,7 +1018,9 @@ class AirportTicker {
           ${rowsHtml}
         </div>
       </div>
-    `;
+    `; };
+    if (window.DetailExpand && window.DetailExpand.handoff) window.DetailExpand.handoff(container, applyHtml);
+    else applyHtml();
 
     this.startClock();
   }
