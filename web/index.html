@@ -36,10 +36,10 @@
 
 
   <!-- Stylesheets (Relative paths with cache-busting for PWA updates) -->
-  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_7">
-  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_7">
-  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_7">
-  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_7">
+  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_8">
+  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_8">
+  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_8">
+  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_8">
   <script>
     // Apply the stored theme before first paint (no flash of Clean).
     try {
@@ -52,6 +52,20 @@
     if (window.AndroidBridge) {
       document.documentElement.classList.add('is-android-app');
     }
+  </script>
+  <script>
+    // Bundled offline copy (file://) after a load error: return to the
+    // live site as soon as we are online, at most once a minute so a
+    // genuinely unreachable site cannot cause a reload loop.
+    try {
+      if (location.protocol === 'file:' && navigator.onLine) {
+        var lastTry = Number(sessionStorage.getItem('OASA_LIVE_RETRY_AT') || 0);
+        if (Date.now() - lastTry > 60000) {
+          sessionStorage.setItem('OASA_LIVE_RETRY_AT', String(Date.now()));
+          setTimeout(function () { location.replace('https://bustop.pages.dev'); }, 1200);
+        }
+      }
+    } catch (e) {}
   </script>
 </head>
 <body>
@@ -790,15 +804,15 @@
 
   <!-- Scripts (Cache-busted with defer for non-blocking execution) -->
   <script src="js/noto-3d-emoji.js?v=20261022_1945"></script>
-  <script defer src="js/api.js?v=20261217_7"></script>
-  <script defer src="js/map-manager.js?v=20261217_7"></script>
-  <script defer src="js/ticker.js?v=20261217_7"></script>
-  <script defer src="js/alarms.js?v=20261217_7"></script>
-  <script defer src="js/pinned-trips.js?v=20261217_7"></script>
-  <script defer src="js/timetable.js?v=20261217_7"></script>
-  <script defer src="js/search.js?v=20261217_7"></script>
-  <script defer src="js/favorites.js?v=20261217_7"></script>
-  <script defer src="js/detail-expand.js?v=20261217_7"></script>
-  <script defer src="js/app.js?v=20261217_7"></script>
+  <script defer src="js/api.js?v=20261217_8"></script>
+  <script defer src="js/map-manager.js?v=20261217_8"></script>
+  <script defer src="js/ticker.js?v=20261217_8"></script>
+  <script defer src="js/alarms.js?v=20261217_8"></script>
+  <script defer src="js/pinned-trips.js?v=20261217_8"></script>
+  <script defer src="js/timetable.js?v=20261217_8"></script>
+  <script defer src="js/search.js?v=20261217_8"></script>
+  <script defer src="js/favorites.js?v=20261217_8"></script>
+  <script defer src="js/detail-expand.js?v=20261217_8"></script>
+  <script defer src="js/app.js?v=20261217_8"></script>
 </body>
 </html>
