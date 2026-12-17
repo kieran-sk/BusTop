@@ -220,17 +220,17 @@
 
     Object.assign(clone.style, {
       position: 'fixed',
-      left: to.left + 'px',
-      top: to.top + 'px',
-      width: to.width + 'px',
-      height: to.height + 'px',
+      left: from.left + 'px',
+      top: from.top + 'px',
+      width: from.width + 'px',
+      height: from.height + 'px',
       margin: '0',
       zIndex: '4000',
       pointerEvents: 'none',
       overflow: 'hidden',
       boxSizing: 'border-box',
       transformOrigin: '0 0',
-      willChange: 'transform, opacity'
+      willChange: 'left, top, width, height, opacity'
     });
     document.body.appendChild(clone);
     activeClone = clone;
@@ -239,7 +239,7 @@
     const dy = from.top - to.top;
     const sx = from.width / to.width;
     const sy = from.height / to.height;
-    const duration = 1100;
+    const duration = 700;
     // Ease-in-out, NOT ease-out: front-loaded easing does most of the
     // motion in the first frames and reads as a snap however long it runs.
     const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -255,10 +255,12 @@
     clone.style.boxShadow = '0 18px 44px rgba(15, 23, 42, 0.35)';
 
     target.style.opacity = '0';
+    // Geometry animation, not scale: the card content reflows inside the
+    // growing box instead of being squished by a transform.
     const grow = clone.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 1, borderRadius: fromRadius },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, borderRadius: toRadius, offset: 0.85 },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 0, borderRadius: toRadius }
+      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1, borderRadius: fromRadius },
+      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', opacity: 1, borderRadius: toRadius, offset: 0.85 },
+      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', opacity: 0, borderRadius: toRadius }
     ], { duration, easing, fill: 'forwards' });
     target.animate([
       { opacity: 0 },
@@ -273,7 +275,7 @@
       section.animate([
         { opacity: 0 },
         { opacity: 1 }
-      ], { duration: 700, delay: 250, easing: 'ease-out', fill: 'backwards' });
+      ], { duration: 450, delay: 150, easing: 'ease-out', fill: 'backwards' });
     }
 
     // Expanding frame: the card's border grows to fill the page — bottom
@@ -291,10 +293,10 @@
     frame.setAttribute('aria-hidden', 'true');
     Object.assign(frame.style, {
       position: 'fixed',
-      left: frameTo.left + 'px',
-      top: frameTo.top + 'px',
-      width: frameTo.width + 'px',
-      height: frameTo.height + 'px',
+      left: from.left + 'px',
+      top: from.top + 'px',
+      width: from.width + 'px',
+      height: from.height + 'px',
       border: '2px solid ' + frameColor,
       borderRadius: toRadius,
       boxShadow: '0 18px 44px rgba(15, 23, 42, 0.28)',
@@ -302,13 +304,13 @@
       pointerEvents: 'none',
       boxSizing: 'border-box',
       transformOrigin: '0 0',
-      willChange: 'transform, opacity'
+      willChange: 'left, top, width, height, opacity'
     });
     document.body.appendChild(frame);
     const frameAnim = frame.animate([
-      { transform: `translate(${from.left - frameTo.left}px, ${from.top - frameTo.top}px) scale(${from.width / frameTo.width}, ${from.height / frameTo.height})`, opacity: 1, borderRadius: fromRadius },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, borderRadius: toRadius, offset: 0.85 },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 0, borderRadius: toRadius }
+      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1, borderRadius: fromRadius },
+      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, borderRadius: toRadius, offset: 0.85 },
+      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 0, borderRadius: toRadius }
     ], { duration, easing, fill: 'forwards' });
     if (frameAnim.finished) frameAnim.finished.then(() => frame.remove()).catch(() => frame.remove());
     setTimeout(() => frame.remove(), duration + 200);
@@ -322,7 +324,7 @@
       el.animate([
         { opacity: 0, transform: 'translateY(14px)' },
         { opacity: 1, transform: 'translateY(0)' }
-      ], { duration: 520, delay: 520 + i * 90, easing, fill: 'backwards' });
+      ], { duration: 420, delay: 300 + i * 60, easing, fill: 'backwards' });
     });
 
     const done = () => {
