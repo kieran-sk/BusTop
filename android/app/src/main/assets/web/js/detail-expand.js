@@ -264,7 +264,7 @@
     ], { duration, easing, fill: 'forwards' });
     target.animate([
       { opacity: 0 },
-      { opacity: 0, offset: 0.45 },
+      { opacity: 0, offset: 0.85 },
       { opacity: 1 }
     ], { duration, easing, fill: 'forwards' });
 
@@ -314,6 +314,49 @@
     ], { duration, easing, fill: 'forwards' });
     if (frameAnim.finished) frameAnim.finished.then(() => frame.remove()).catch(() => frame.remove());
     setTimeout(() => frame.remove(), duration + 200);
+
+    // Only skeletons inside the growing border: clip the destination
+    // page to the frame rect for the whole growth, and hold a skeleton
+    // overlay over the content area so real data that arrives early
+    // stays hidden until the growing is done.
+    if (section) {
+      const sr = section.getBoundingClientRect();
+      const insetFor = r => `inset(${Math.max(0, r.top - sr.top)}px ${Math.max(0, sr.right - r.right)}px ${Math.max(0, sr.bottom - r.bottom)}px ${Math.max(0, r.left - sr.left)}px)`;
+      const clipAnim = section.animate([
+        { clipPath: insetFor(from) },
+        { clipPath: insetFor({ top: frameTo.top, left: frameTo.left, right: frameTo.left + frameTo.width, bottom: frameTo.top + frameTo.height }), offset: 0.85 },
+        { clipPath: 'inset(0px 0px 0px 0px)' }
+      ], { duration, easing, fill: 'forwards' });
+      const clearClip = () => { try { clipAnim.cancel(); } catch (e) {} section.style.clipPath = ''; };
+      if (clipAnim.finished) clipAnim.finished.then(clearClip).catch(clearClip);
+      setTimeout(clearClip, duration + 200);
+    }
+    const overlay = document.createElement('div');
+    overlay.setAttribute('aria-hidden', 'true');
+    const kind = (targetSelector && targetSelector.indexOf('timetable') !== -1) ? 'line' : 'stop';
+    overlay.innerHTML = skeletonHtml(kind, '');
+    Object.assign(overlay.style, {
+      position: 'fixed',
+      left: from.left + 'px',
+      top: from.top + 'px',
+      width: from.width + 'px',
+      height: from.height + 'px',
+      paddingTop: (to.height + 14) + 'px',
+      background: isHardware ? '#d7dade' : 'var(--md-sys-color-surface, #f8fafc)',
+      zIndex: '3998',
+      pointerEvents: 'none',
+      overflow: 'hidden',
+      boxSizing: 'border-box',
+      willChange: 'left, top, width, height, opacity'
+    });
+    document.body.appendChild(overlay);
+    const overlayAnim = overlay.animate([
+      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1 },
+      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.85 },
+      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 0 }
+    ], { duration, easing, fill: 'forwards' });
+    if (overlayAnim.finished) overlayAnim.finished.then(() => overlay.remove()).catch(() => overlay.remove());
+    setTimeout(() => overlay.remove(), duration + 200);
 
     // Details below the header reveal in sequence once the frame lands.
     const siblings = [];
