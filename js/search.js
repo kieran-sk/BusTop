@@ -206,7 +206,7 @@ class SearchManager {
                   </button>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: flex-end; border-top: 1px dashed var(--md-sys-color-outline-variant); padding-top: 0.35rem;">
-                  <button class="m3-btn m3-btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.78rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;" onclick="event.stopPropagation(); window.Search.hideDropdown(); window.App.openLineTimetableBothDirections('${l.LineCode}', '${l.LineID}', '${safeDescr}', true, null, { forceFull: true })">
+                  <button class="m3-btn m3-btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.78rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;" onclick="event.stopPropagation(); window.App.openLineTimetableBothDirections('${l.LineCode}', '${l.LineID}', '${safeDescr}', true, this.closest('.m3-card'))">
                     🗺️ Δρομολόγιο &amp; Στάσεις ➜
                   </button>
                 </div>

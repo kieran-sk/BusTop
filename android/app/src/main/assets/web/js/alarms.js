@@ -503,13 +503,6 @@ class AlarmManager {
   }
 
   removeAlarm(id) {
-    if (window.DetailExpand) {
-      const list = document.getElementById('active-alarms-list');
-      const hosted = window.DetailExpand.openStates.some(
-        st => list && list.contains(st.card)
-      );
-      if (hosted) window.DetailExpand.collapseAll(true);
-    }
     this.stopAlarmRinging();
     this.clearLiveNotification(id);
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -526,7 +519,6 @@ class AlarmManager {
   }
 
   clearAllAlarms() {
-    if (window.DetailExpand) window.DetailExpand.collapseAll(true);
     this.stopAlarmRinging();
     this.alarms.forEach(a => {
       this.clearLiveNotification(a.id);
@@ -756,13 +748,6 @@ class AlarmManager {
     }
 
     if (targets.length === 0) return;
-
-    // Don't wipe an expanded-in-place card on the 15s watcher re-render.
-    if (window.DetailExpand && window.DetailExpand.openStates.some(
-      st => targets.some(t => t.contains(st.card))
-    )) {
-      return;
-    }
 
     let contentHtml = '';
     if (this.alarms.length === 0) {

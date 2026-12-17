@@ -837,7 +837,7 @@ class AirportTicker {
                             #${sCode}
                           </span>
                         </div>
-                        <button class="m3-icon-btn m3-btn-primary" title="Προβολή Αφίξεων" aria-label="Προβολή Αφίξεων" style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--md-sys-color-primary); color: #ffffff; border: none; box-shadow: 0 2px 6px rgba(0, 90, 193, 0.35); cursor: pointer;" onclick="event.stopPropagation(); window.App.selectStop('${sCode}', '${safeTitle}', ${s.StopLat}, ${s.StopLng}, true, true, null, { forceFull: true })">
+                        <button class="m3-icon-btn m3-btn-primary" title="Προβολή Αφίξεων" aria-label="Προβολή Αφίξεων" style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--md-sys-color-primary); color: #ffffff; border: none; box-shadow: 0 2px 6px rgba(0, 90, 193, 0.35); cursor: pointer;" onclick="event.stopPropagation(); window.App.selectStop('${sCode}', '${safeTitle}', ${s.StopLat}, ${s.StopLng}, true, true, this.closest('.stop-interactive-card'))">
                           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>

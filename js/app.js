@@ -805,11 +805,6 @@ class AppController {
       return;
     }
 
-    // 1b. Collapse an expanded-in-place detail card before navigating.
-    if (window.DetailExpand && window.DetailExpand.collapseTop()) {
-      return;
-    }
-
     // If on ticker and viewing a specific stop, going back returns to all stops view!
     if (this.activeTab === 'ticker' && this.currentStop) {
       this.showAllStopsInArrivals();
@@ -867,7 +862,6 @@ class AppController {
   updateBackButtonsVisibility() {
     const canGoBack = this.activeTab === 'timetable' ||
                       (this.activeTab === 'ticker' && !!this.currentStop) ||
-                      (window.DetailExpand && window.DetailExpand.hasOpen()) ||
                       !!document.querySelector('.m3-dialog-backdrop.open');
 
     const globalBackBtn = document.getElementById('global-back-btn');
@@ -888,9 +882,6 @@ class AppController {
       });
     }
 
-    if (tabId !== this.activeTab && window.DetailExpand) {
-      window.DetailExpand.collapseAll(true);
-    }
     this.activeTab = tabId;
     try { localStorage.setItem('OASA_ACTIVE_TAB', tabId); } catch (e) {}
     this.triggerHaptic('selection');
@@ -1053,23 +1044,10 @@ class AppController {
    * to guarantee previous stop's arrivals are NEVER shown!
    */
   async selectStop(stopCode, stopName, lat = null, lng = null, shouldSwitchTab = true, pushHistory = true, sourceEl = null, options = {}) {
-    // Tap on a stop card: expand that card in place (skeleton -> arrivals)
-    // instead of swapping the whole view out. Programmatic calls and
-    // explicit full-view actions fall through to the arrivals board.
-    if (!options.forceFull && shouldSwitchTab !== false && window.DetailExpand) {
-      const card = window.DetailExpand.sourceCard(sourceEl);
-      if (card) {
-        const latNum = parseFloat(lat);
-        const lngNum = parseFloat(lng);
-        window.DetailExpand.toggleStop(card, {
-          StopCode: String(stopCode).trim(),
-          StopDescr: stopName,
-          StopLat: isNaN(latNum) ? null : latNum,
-          StopLng: isNaN(lngNum) ? null : lngNum
-        });
-        return;
-      }
-    }
+    // Card the tap came from: it expands into the arrivals page header
+    // during navigation. Null for programmatic calls.
+    const sourceCard = (shouldSwitchTab !== false && window.DetailExpand)
+      ? window.DetailExpand.sourceCard(sourceEl) : null;
 
     if (pushHistory) {
       this.pushNavState({
@@ -1214,8 +1192,14 @@ class AppController {
     }
 
     // Switch to Arrivals ticker tab immediately without waiting for network!
+    // The tapped card expands into the stop banner as the page arrives.
     if (shouldSwitchTab) {
-      this.switchTab('ticker', false);
+      if (sourceCard && window.DetailExpand) {
+        window.DetailExpand.expandToPage(sourceCard, () => this.switchTab('ticker', false), '#selected-stop-banner');
+      } else {
+        this.switchTab('ticker', false);
+        if (window.Search && window.Search.hideDropdown) window.Search.hideDropdown();
+      }
     }
     this.updateBackButtonsVisibility();
 
@@ -1355,16 +1339,8 @@ class AppController {
       }
     }
 
-    // Tap on a line card / arrival row: expand it in place with a
-    // skeleton handoff to the next departures, instead of swapping
-    // the whole view out for the timetable tab.
-    if (!options.forceFull && lineCode && window.DetailExpand) {
-      const card = window.DetailExpand.sourceCard(sourceEl);
-      if (card) {
-        window.DetailExpand.toggleLine(card, { lineCode, lineId, lineDescr });
-        return;
-      }
-    }
+    // Card the tap came from: it expands into the timetable page header.
+    const sourceCard = window.DetailExpand ? window.DetailExpand.sourceCard(sourceEl) : null;
 
     if (pushHistory) {
       this.pushNavState({
@@ -1375,10 +1351,18 @@ class AppController {
     }
 
     this.currentLine = { lineCode, lineId, lineDescr };
-    if (window.Timetable) {
-      window.Timetable.loadLine(lineCode, lineId, lineDescr);
+    const navigate = () => {
+      if (window.Timetable) {
+        window.Timetable.loadLine(lineCode, lineId, lineDescr);
+      }
+      this.switchTab('timetable', false);
+    };
+    if (sourceCard && window.DetailExpand) {
+      window.DetailExpand.expandToPage(sourceCard, navigate, '#timetable-container > *');
+    } else {
+      navigate();
+      if (window.Search && window.Search.hideDropdown) window.Search.hideDropdown();
     }
-    this.switchTab('timetable', false);
     this.updateBackButtonsVisibility();
   }
 
