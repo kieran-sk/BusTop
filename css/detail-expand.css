@@ -1,0 +1,293 @@
+/**
+ * Expand-in-place details + skeleton handoff.
+ *
+ * Tapping a stop / line card expands that same element: a detail region
+ * opens inside it (animated height), shows skeleton rows shaped like the
+ * content that is loading, then hands off to the real rows in the same
+ * region (crossfade + height morph). The card itself is never swapped
+ * out and the list around it stays put.
+ */
+
+/* Host card while its detail region is open. Row-flex cards wrap so the
+   region takes a full-width line under the card's own header content. */
+.detail-host {
+  flex-wrap: wrap !important;
+  border-color: var(--md-sys-color-primary) !important;
+  box-shadow: 0 4px 16px rgba(0, 90, 193, 0.14) !important;
+}
+
+.detail-expand {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  /* Grid-rows trick: animates to the region's natural height without
+     measuring in JS, so skeleton -> content height changes stay smooth. */
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.32s cubic-bezier(0.2, 0, 0, 1),
+              opacity 0.22s ease;
+}
+
+.detail-expand.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.detail-expand-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.detail-expand-body {
+  border-top: 1px dashed var(--md-sys-color-outline-variant, #e2e8f0);
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  cursor: default;
+}
+
+/* Content arriving after the skeleton fades/rises in place instead of
+   popping: this is the visible half of the skeleton handoff. */
+.detail-expand-body.is-handoff {
+  animation: detailHandoffIn 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes detailHandoffIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Chevron affordance injected into expandable cards once opened. */
+.detail-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--md-sys-color-primary, #005ac1);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+
+.detail-host > .detail-chevron,
+.detail-host .detail-chevron.is-injected {
+  transform: rotate(180deg);
+}
+
+/* ---------- Skeleton rows (shaped like the rows they stand in for) ---------- */
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.15rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.28);
+  flex-shrink: 0;
+}
+
+.skeleton-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%);
+  animation: skeletonShimmer 1.15s ease-in-out infinite;
+}
+
+@keyframes skeletonShimmer {
+  to { transform: translateX(100%); }
+}
+
+.skeleton-badge { width: 46px; height: 26px; border-radius: 8px; }
+.skeleton-line  { height: 12px; }
+.skeleton-line--wide   { width: 62%; }
+.skeleton-line--narrow { width: 38%; margin-top: 6px; height: 10px; }
+.skeleton-due   { width: 44px; height: 26px; margin-left: auto; border-radius: 8px; }
+.skeleton-time  { width: 58px; height: 20px; }
+.skeleton-grow  { flex: 1; min-width: 0; }
+
+.skeleton-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--md-sys-color-outline, #64748b);
+  margin-bottom: 0.35rem;
+}
+
+/* ---------- Expanded detail content ---------- */
+
+.detail-arrival-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.15rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  cursor: pointer;
+}
+
+.detail-arrival-row:last-of-type {
+  border-bottom: none;
+}
+
+.detail-arrival-dest {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-arrival-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--md-sys-color-outline, #64748b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-arrival-due {
+  flex-shrink: 0;
+  font-family: 'Roboto Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--md-sys-color-primary, #005ac1);
+}
+
+.detail-arrival-due.is-live { color: #059669; }
+.detail-arrival-due.is-soon { color: #d97706; }
+.detail-arrival-due.is-now  { color: #dc2626; }
+
+.detail-direction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--md-sys-color-primary, #005ac1);
+  margin: 0.55rem 0 0.3rem;
+}
+
+.detail-direction-head:first-child { margin-top: 0; }
+
+.detail-next-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.detail-time-chip {
+  font-family: 'Roboto Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--md-sys-color-surface-container-high, #f1f5f9);
+  border: 1px solid var(--md-sys-color-outline-variant, #e2e8f0);
+}
+
+.detail-time-chip.is-next {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #005ac1;
+}
+
+.detail-empty,
+.detail-error {
+  padding: 0.9rem 0.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--md-sys-color-outline, #64748b);
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.detail-actions .m3-btn {
+  flex: 1;
+  justify-content: center;
+  font-size: 0.8rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+/* ---------- Ringing-alarm dismiss banner ----------
+   Always reachable while an alarm is ringing, on every tab, including
+   when the native Android alarm is the one making the noise. */
+#alarm-ringing-banner {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 2600;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+}
+
+#alarm-ringing-banner.is-ringing {
+  display: flex;
+  animation: alarmBannerPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes alarmBannerPulse {
+  from { background: #dc2626; }
+  to   { background: #b91c1c; }
+}
+
+#alarm-ringing-banner .alarm-ringing-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#alarm-ringing-dismiss-btn {
+  flex-shrink: 0;
+  background: #ffffff;
+  color: #b91c1c;
+  border: none;
+  border-radius: 9999px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-expand,
+  .detail-chevron { transition: none; }
+  .detail-expand-body.is-handoff,
+  .skeleton-block::after,
+  #alarm-ringing-banner.is-ringing { animation: none; }
+}

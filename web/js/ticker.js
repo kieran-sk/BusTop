@@ -248,6 +248,11 @@ class AirportTicker {
     if (!container) return;
 
     const stopName = stopInfo.StopDescr || `Στάση #${stopInfo.StopCode}`;
+    // Skeleton rows shaped like arrival rows hold the board's layout;
+    // render() then hands off to the real rows in the same container.
+    const skeleton = window.DetailExpand
+      ? window.DetailExpand.skeletonHtml('stop', 'Φόρτωση αφίξεων σε πραγματικό χρόνο…')
+      : '<div style="padding: 2rem 1rem; text-align: center;">Φόρτωση αφίξεων…</div>';
     container.innerHTML = `
       <div class="ticker-board">
         <div class="ticker-board-header">
@@ -256,11 +261,7 @@ class AirportTicker {
             ${stopName.toUpperCase()} • ΑΦΙΞΕΙΣ
           </div>
         </div>
-        <div style="padding: 3rem 1rem; text-align: center;">
-          <div class="m3-pulse-dot" style="width: 14px; height: 14px; margin: 0 auto 0.75rem; background: var(--md-sys-color-primary);"></div>
-          <div style="font-weight: 800; font-size: 1.05rem; color: #0f172a;">Φόρτωση αφίξεων σε πραγματικό χρόνο...</div>
-          <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">Τηλεματική ΟΑΣΑ & oasa.live</div>
-        </div>
+        <div class="ticker-rows" style="padding: 0.5rem 0.85rem;">${skeleton}</div>
       </div>
     `;
     this.startClock();
@@ -554,8 +555,8 @@ class AirportTicker {
 
           <div class="ticker-cell-actions" style="display: flex; align-items: center; gap: 0.75rem;">
             <!-- Alarm Emoji Button -->
-            <span class="ticker-action-emoji" title="${isAlarmSet ? 'Ειδοποίηση ενεργή' : 'Ρύθμιση ειδοποίησης'}" onclick="event.stopPropagation(); const notifDest = '${(arr.destination || safeDescr).replace(/[⬅️➡️←→🔄▲▼]/g, '').trim().replace(/'/g, "\'")}'; window.App.openAlarmDialog('${arr.line_id}', '${arr.route_code}', ${busMins}, notifDest)" style="cursor: pointer; font-size: 1.15rem; padding: 2px 4px; filter: ${isAlarmSet ? 'none' : 'grayscale(70%) opacity(0.65)'};">
-              ⏰
+            <span class="ticker-action-emoji" title="${isAlarmSet ? 'Ειδοποίηση ενεργή — πατήστε για απόρριψη' : 'Ρύθμιση ειδοποίησης'}" onclick="event.stopPropagation(); ${isAlarmSet ? `window.Alarms.removeAlarmByStopAndLine('${this.currentStop.StopCode}', '${arr.line_id}'); window.App.ticker.render();` : `const notifDest = '${(arr.destination || safeDescr).replace(/[⬅️➡️←→🔄▲▼]/g, '').trim().replace(/'/g, "\'")}'; window.App.openAlarmDialog('${arr.line_id}', '${arr.route_code}', ${busMins}, notifDest)`}" style="cursor: pointer; font-size: 1.15rem; padding: 2px 4px; filter: ${isAlarmSet ? 'none' : 'grayscale(70%) opacity(0.65)'};">
+              ${isAlarmSet ? '🔕' : '⏰'}
             </span>
 
             <!-- Pin Emoji Button -->
@@ -836,7 +837,7 @@ class AirportTicker {
                             #${sCode}
                           </span>
                         </div>
-                        <button class="m3-icon-btn m3-btn-primary" title="Προβολή Αφίξεων" aria-label="Προβολή Αφίξεων" style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--md-sys-color-primary); color: #ffffff; border: none; box-shadow: 0 2px 6px rgba(0, 90, 193, 0.35); cursor: pointer;" onclick="event.stopPropagation(); window.App.selectStop('${sCode}', '${safeTitle}', ${s.StopLat}, ${s.StopLng})">
+                        <button class="m3-icon-btn m3-btn-primary" title="Προβολή Αφίξεων" aria-label="Προβολή Αφίξεων" style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--md-sys-color-primary); color: #ffffff; border: none; box-shadow: 0 2px 6px rgba(0, 90, 193, 0.35); cursor: pointer;" onclick="event.stopPropagation(); window.App.selectStop('${sCode}', '${safeTitle}', ${s.StopLat}, ${s.StopLng}, true, true, null, { forceFull: true })">
                           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
@@ -912,17 +913,9 @@ class AirportTicker {
 
     let rowsHtml = '';
     if (this.isLoadingArrivals) {
-      rowsHtml = `
-        <div style="padding: 2.5rem 1.25rem; text-align: center; color: #64748b; font-size: 0.95rem;">
-          <div class="m3-pulse-dot" style="width: 12px; height: 12px; margin: 0 auto 0.85rem; background: var(--md-sys-color-primary, #005ac1);"></div>
-          <div style="font-weight: 700; color: var(--md-sys-color-on-surface, #0f172a); margin-bottom: 0.35rem; font-size: 1rem;">
-            Ανάκτηση αφίξεων σε πραγματικό χρόνο...
-          </div>
-          <div style="font-size: 0.82rem; color: #64748b; line-height: 1.4;">
-            Σύνδεση με τηλεματική ΟΑΣΑ. Παρακαλώ περιμένετε.
-          </div>
-        </div>
-      `;
+      rowsHtml = window.DetailExpand
+        ? `<div style="padding: 0.5rem 0.85rem;">${window.DetailExpand.skeletonHtml('stop', 'Ανάκτηση αφίξεων σε πραγματικό χρόνο…')}</div>`
+        : '<div style="padding: 2rem 1rem; text-align: center;">Φόρτωση αφίξεων…</div>';
     } else if (this.arrivalsError && this.arrivals.length === 0) {
       rowsHtml = `
         <div style="padding: 2.5rem 1.25rem; text-align: center; color: #64748b; font-size: 0.95rem;">

@@ -28,7 +28,7 @@
   <!-- Google Fonts: Inter, Noto Sans & Roboto Mono with Greek subset -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;900&family=Roboto+Mono:wght@500;700;800&family=Noto+Color+Emoji&display=swap&subset=greek,greek-ext,latin" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;900&family=Roboto+Mono:wght@500;700;800&family=DM+Sans:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&family=Noto+Color+Emoji&display=swap&subset=greek,greek-ext,latin" rel="stylesheet">
 
   <!-- Leaflet Map CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -59,8 +59,18 @@
   </style>
 
   <!-- Stylesheets (Relative paths with cache-busting for PWA updates) -->
-  <link rel="stylesheet" href="css/m3-expressive.css?v=20261020_2200">
-  <link rel="stylesheet" href="css/airport-ticker.css?v=20261020_2200">
+  <link rel="stylesheet" href="css/m3-expressive.css?v=20261217_1">
+  <link rel="stylesheet" href="css/airport-ticker.css?v=20261217_1">
+  <link rel="stylesheet" href="css/detail-expand.css?v=20261217_1">
+  <link rel="stylesheet" href="css/hardware-theme.css?v=20261217_1">
+  <script>
+    // Apply the stored theme before first paint (no flash of Clean).
+    try {
+      if (localStorage.getItem('OASA_APP_THEME') === 'hardware') {
+        document.documentElement.dataset.theme = 'hardware';
+      }
+    } catch (e) {}
+  </script>
   <script>
     if (window.AndroidBridge) {
       document.documentElement.classList.add('is-android-app');
@@ -121,6 +131,13 @@
     <!-- Right slot: empty spacer (green dot removed) -->
     <div style="flex: 1 0 0; display: flex; align-items: center; justify-content: flex-end; min-width: 0;"></div>
   </header>
+
+  <!-- Ringing Alarm Banner: dismiss stays reachable on every tab -->
+  <div id="alarm-ringing-banner" role="alert">
+    <span class="hw-led-dot is-red" aria-hidden="true"></span>
+    <span class="alarm-ringing-text">🚨 Ειδοποίηση άφιξης</span>
+    <button id="alarm-ringing-dismiss-btn" onclick="if(window.Alarms) window.Alarms.dismissRingingAlarm();">🔕 Απόρριψη</button>
+  </div>
 
   <!-- Offline / Connection Status Banner -->
   <div id="connection-status-banner" style="display: none; background: #fffbeb; color: #b45309; border-bottom: 1px solid #fde68a; padding: 6px 1rem; text-align: center; font-size: 0.8rem; font-weight: 700;">
@@ -220,6 +237,11 @@
 
     <!-- ================= 2. PINNED TRIPS TAB (COMPLEX TRIPS) ================= -->
     <section id="section-pinned" class="app-section" style="display: none;">
+      <div id="alarms-block" style="display: none; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 800; margin: 0 0 0.25rem;">⏰ Ειδοποιήσεις</h2>
+        <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.75rem;">Πατήστε «Απόρριψη ειδοποίησης» σε οποιαδήποτε ειδοποίηση για να την ακυρώσετε.</div>
+        <div id="active-alarms-list"></div>
+      </div>
       <div id="pinned-trips-container">
         <!-- Injected dynamically by PinnedTripsManager -->
       </div>
@@ -293,6 +315,22 @@
         <h2 style="font-size: 1.25rem; font-weight: 800; margin: 0 0 1rem; color: #0f172a;">⚙️ Ρυθμίσεις</h2>
 
         <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+
+          <!-- Theme Picker: Clean (M3) / Hardware (brushed aluminum) -->
+          <div class="m3-card" style="padding: 0.9rem 1rem; margin-bottom: 0;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--md-sys-color-on-surface); margin-bottom: 0.25rem;">
+              🎨 Θέμα Εμφάνισης
+            </div>
+            <div style="font-size: 0.76rem; color: var(--md-sys-color-outline); margin-bottom: 0.65rem;">
+              Clean ή Hardware: βουρτσισμένο αλουμίνιο, ενδείξεις LED και φυσικά πλήκτρα.
+            </div>
+            <div class="theme-picker" role="group" aria-label="Θέμα εμφάνισης">
+              <button id="theme-btn-m3" class="m3-btn m3-btn-primary" aria-pressed="true" onclick="window.App.setThemeMode('m3')">Clean</button>
+              <button id="theme-btn-hardware" class="m3-btn btn-3d" aria-pressed="false" onclick="window.App.setThemeMode('hardware')">
+                <span class="hw-led-dot is-green" aria-hidden="true"></span>&nbsp;Hardware
+              </button>
+            </div>
+          </div>
 
           <!-- Android Live Updates System Chip -->
           <div id="android-live-chip-card" style="display: none; background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 14px; padding: 0.9rem;">
@@ -466,7 +504,7 @@
       <p id="alarm-alert-desc" style="font-size: 0.95rem; color: var(--md-sys-color-on-surface-variant); margin-bottom: 1.5rem;">
         Το λεωφορείο φτάνει στη στάση σας. Ώρα να κατευθυνθείτε προς τα εκεί.
       </p>
-      <button class="m3-btn m3-btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1.05rem; font-weight: 800; background: #dc2626; color: #ffffff; border: none; border-radius: 9999px;" onclick="if(window.Alarms) window.Alarms.stopAlarmRinging(); window.App.closeModal('alarm-alert-modal');">
+      <button class="m3-btn m3-btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1.05rem; font-weight: 800; background: #dc2626; color: #ffffff; border: none; border-radius: 9999px;" onclick="if(window.Alarms) window.Alarms.dismissRingingAlarm();">
         🔕 Διακοπή Ήχου &amp; Κλείσιμο
       </button>
     </div>
@@ -710,14 +748,15 @@
 
   <!-- Scripts (Cache-busted with defer for non-blocking execution) -->
   <script src="js/noto-3d-emoji.js?v=20261022_1945"></script>
-  <script defer src="js/api.js?v=20261020_2200"></script>
-  <script defer src="js/map-manager.js?v=20261020_2200"></script>
-  <script defer src="js/ticker.js?v=20261020_2200"></script>
-  <script defer src="js/alarms.js?v=20261020_2200"></script>
-  <script defer src="js/pinned-trips.js?v=20261020_2200"></script>
-  <script defer src="js/timetable.js?v=20261020_2200"></script>
-  <script defer src="js/search.js?v=20261020_2200"></script>
-  <script defer src="js/favorites.js?v=20261020_2200"></script>
-  <script defer src="js/app.js?v=20261020_2200"></script>
+  <script defer src="js/api.js?v=20261217_1"></script>
+  <script defer src="js/map-manager.js?v=20261217_1"></script>
+  <script defer src="js/ticker.js?v=20261217_1"></script>
+  <script defer src="js/alarms.js?v=20261217_1"></script>
+  <script defer src="js/pinned-trips.js?v=20261217_1"></script>
+  <script defer src="js/timetable.js?v=20261217_1"></script>
+  <script defer src="js/search.js?v=20261217_1"></script>
+  <script defer src="js/favorites.js?v=20261217_1"></script>
+  <script defer src="js/detail-expand.js?v=20261217_1"></script>
+  <script defer src="js/app.js?v=20261217_1"></script>
 </body>
 </html>

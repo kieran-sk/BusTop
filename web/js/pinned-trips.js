@@ -854,7 +854,7 @@ class PinnedTripsManager {
       const cleanDest = (item.destination || item.lineDescr || '').replace(/'/g, "\\'");
 
       return `
-        <div class="m3-card" style="display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; margin-bottom: 0; background: var(--md-sys-color-surface-container); border: 1px solid ${isActiveTracked ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-outline-variant)'}; border-left: 4px solid ${isActiveTracked ? 'var(--md-sys-color-primary)' : (isUrgent ? '#ea580c' : 'var(--md-sys-color-outline-variant)')}; cursor: pointer;" onclick="window.App.switchTab('ticker'); window.App.selectStop('${item.stopCode}', '${cleanStopName}', ${item.stopLat || 'null'}, ${item.stopLng || 'null'});">
+        <div class="m3-card" style="display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; margin-bottom: 0; background: var(--md-sys-color-surface-container); border: 1px solid ${isActiveTracked ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-outline-variant)'}; border-left: 4px solid ${isActiveTracked ? 'var(--md-sys-color-primary)' : (isUrgent ? '#ea580c' : 'var(--md-sys-color-outline-variant)')}; cursor: pointer;" onclick="window.App.selectStop('${item.stopCode}', '${cleanStopName}', ${item.stopLat || 'null'}, ${item.stopLng || 'null'});">
           <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
               <span class="ticker-line-badge" style="font-size: 1rem; min-width: 48px; flex-shrink: 0;">
@@ -911,8 +911,8 @@ class PinnedTripsManager {
                 ${isNotifOn ? '🔔' : '🔕'}
               </span>
               <!-- Alarm emoji dialog -->
-              <span onclick="event.stopPropagation(); window.App.openAlarmDialog('${item.lineId}', '${item.routeCode || ''}', ${targetMinsForAlarm}, '${cleanDest}', '${item.stopCode}', '${cleanStopName}');" style="cursor: pointer; font-size: 1.15rem; padding: 2px 4px; filter: ${hasAlarm ? 'none' : 'grayscale(70%) opacity(0.65)'};" title="${hasAlarm ? 'Ξυπνητήρι ενεργό' : 'Ορισμός ξυπνητηριού'}">
-                ⏰
+              <span onclick="event.stopPropagation(); ${hasAlarm ? `window.Alarms.removeAlarmByStopAndLine('${item.stopCode}', '${item.lineId}'); window.PinnedTrips.renderUI();` : `window.App.openAlarmDialog('${item.lineId}', '${item.routeCode || ''}', ${targetMinsForAlarm}, '${cleanDest}', '${item.stopCode}', '${cleanStopName}');`}" style="cursor: pointer; font-size: 1.15rem; padding: 2px 4px; filter: ${hasAlarm ? 'none' : 'grayscale(70%) opacity(0.65)'};" title="${hasAlarm ? 'Ξυπνητήρι ενεργό — πατήστε για απόρριψη' : 'Ορισμός ξυπνητηριού'}">
+                ${hasAlarm ? '🔕' : '⏰'}
               </span>
               <!-- Remove emoji (X) -->
               <span onclick="event.stopPropagation(); window.PinnedTrips.removePin('${item.id}')" style="cursor: pointer; font-size: 1.15rem; font-weight: 800; padding: 2px 5px; color: #ef4444; line-height: 1;" title="Αφαίρεση καρφίτσας">

@@ -3,12 +3,14 @@
  * Background alarm notification scheduler and offline caching
  */
 
-const CACHE_NAME = 'oasa-bus-v83';
+const CACHE_NAME = 'oasa-bus-v84';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/css/m3-expressive.css',
   '/css/airport-ticker.css',
+  '/css/detail-expand.css',
+  '/css/hardware-theme.css',
   '/js/api.js',
   '/js/map-manager.js',
   '/js/ticker.js',
@@ -17,6 +19,7 @@ const STATIC_ASSETS = [
   '/js/timetable.js',
   '/js/search.js',
   '/js/favorites.js',
+  '/js/detail-expand.js',
   '/js/app.js',
   '/js/noto-3d-emoji.js',
   '/manifest.json'

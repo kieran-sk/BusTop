@@ -190,7 +190,7 @@ class SearchManager {
             const safeDescr = (l.LineDescr || '').replace(/'/g, "\\'");
             const isLineFav = window.Favorites && window.Favorites.isLineFav(l.LineCode);
             return `
-              <div class="m3-card" style="display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 0.9rem; margin-bottom: 0; cursor: pointer; background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);" onclick="window.Search.hideDropdown(); window.App.openLineTimetableBothDirections('${l.LineCode}', '${l.LineID}', '${safeDescr}')">
+              <div class="m3-card" style="display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 0.9rem; margin-bottom: 0; cursor: pointer; background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);" onclick="window.App.openLineTimetableBothDirections('${l.LineCode}', '${l.LineID}', '${safeDescr}')">
                 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.65rem;">
                   <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
                     <span class="ticker-line-badge" style="font-size: 0.95rem; min-width: 46px; flex-shrink: 0;">
@@ -206,7 +206,7 @@ class SearchManager {
                   </button>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: flex-end; border-top: 1px dashed var(--md-sys-color-outline-variant); padding-top: 0.35rem;">
-                  <button class="m3-btn m3-btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.78rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;" onclick="event.stopPropagation(); window.Search.hideDropdown(); window.App.openLineTimetableBothDirections('${l.LineCode}', '${l.LineID}', '${safeDescr}')">
+                  <button class="m3-btn m3-btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.78rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;" onclick="event.stopPropagation(); window.Search.hideDropdown(); window.App.openLineTimetableBothDirections('${l.LineCode}', '${l.LineID}', '${safeDescr}', true, null, { forceFull: true })">
                     🗺️ Δρομολόγιο &amp; Στάσεις ➜
                   </button>
                 </div>
@@ -236,7 +236,7 @@ class SearchManager {
             const safeTitle = stopTitle.replace(/'/g, "\\'");
             const isFav = window.Favorites && window.Favorites.isStopFav(s.StopCode);
             return `
-              <div class="m3-card stop-interactive-card" data-stop-code="${s.StopCode}" data-stop-title="${safeTitle}" data-stop-lat="${s.StopLat}" data-stop-lng="${s.StopLng}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.9rem; margin-bottom: 0; cursor: pointer; background: ${isFav ? '#fffdf5' : 'var(--md-sys-color-surface-container)'}; border: ${isFav ? '2px solid #eab308' : '1px solid var(--md-sys-color-outline-variant)'};" onclick="window.Search.hideDropdown(); window.App.selectStop('${s.StopCode}', '${safeTitle}', ${s.StopLat}, ${s.StopLng})">
+              <div class="m3-card stop-interactive-card" data-stop-code="${s.StopCode}" data-stop-title="${safeTitle}" data-stop-lat="${s.StopLat}" data-stop-lng="${s.StopLng}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.9rem; margin-bottom: 0; cursor: pointer; background: ${isFav ? '#fffdf5' : 'var(--md-sys-color-surface-container)'}; border: ${isFav ? '2px solid #eab308' : '1px solid var(--md-sys-color-outline-variant)'};" onclick="window.App.selectStop('${s.StopCode}', '${safeTitle}', ${s.StopLat}, ${s.StopLng})">
                 <div style="display: flex; align-items: center; gap: 0.65rem;">
                   <div class="m3-icon-btn" style="width: 36px; height: 36px; background: ${isFav ? '#fef9c3' : '#ecfdf5'}; color: ${isFav ? '#ca8a04' : '#047857'}; border: 1.5px solid ${isFav ? '#fde047' : '#a7f3d0'}; flex-shrink: 0;">
                     ${isFav ? `⭐` : `

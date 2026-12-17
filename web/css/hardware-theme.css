@@ -1,0 +1,560 @@
+/**
+ * BusTop "Hardware" theme — brushed anodized aluminum instrument panel.
+ *
+ * Opt-in via Settings (html[data-theme="hardware"]). The .hw-* component
+ * classes below are the spec primitives; the scoped overrides after them
+ * map BusTop's existing M3 components onto the same chassis so the whole
+ * app reads as one piece of hardware: 2px structural borders, 4-6px
+ * corners (never pills), silkscreen labels, recessed wells, 7-segment
+ * LED readouts and tactile 3D keycaps with real press physics.
+ */
+
+/* ================= Spec primitives (.hw-*) ================= */
+
+.hw-topbar {
+  background: linear-gradient(180deg, #d3d6da 0%, #c1c5ca 100%);
+  border-bottom: 2px solid #585d66;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 2px 6px rgba(38, 41, 46, 0.18);
+}
+
+.hw-panel {
+  background: linear-gradient(180deg, #cfd2d6 0%, #c3c7cc 100%);
+  border: 2px solid #5b6068;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+              0 2px 6px rgba(38, 41, 46, 0.16);
+}
+
+.hw-panel-head {
+  background: linear-gradient(180deg, #d6d9dd 0%, #c9cdd2 100%);
+  border-bottom: 2px solid #6b7078;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.hw-input,
+.hw-select,
+.hw-screen-well,
+.hw-table-well {
+  background: #f3f4f6;
+  border: 2px solid #52575f;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.13),
+              0 1px 0 rgba(255, 255, 255, 0.68);
+  color: #16181c;
+}
+
+.hw-screen-well,
+.hw-table-well { background: #f6f7f9; }
+
+.hw-input:focus,
+.hw-select:focus {
+  outline: none;
+  border-color: #163366;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.13),
+              0 0 0 2px #163366;
+}
+
+.hw-silk {
+  font-family: 'DM Sans', 'Noto Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #26292e;
+}
+
+.hw-rivet {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #5b6068;
+  background: radial-gradient(circle at 35% 30%, #eef0f3 0%, #aeb3ba 55%, #71767e 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35),
+              0 1px 0 rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
+}
+
+.hw-led-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  background: radial-gradient(circle at 35% 30%, #555961, #2a2d32);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+
+.hw-led-dot.is-red {
+  background: radial-gradient(circle at 35% 30%, #ff8278, #ff2e1f 55%, #a1140b);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4), 0 0 6px rgba(255, 46, 31, 0.8);
+}
+
+.hw-led-dot.is-orange {
+  background: radial-gradient(circle at 35% 30%, #ffa07a, #f05420 55%, #9a2a08);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4), 0 0 6px rgba(240, 84, 32, 0.7);
+}
+
+.hw-led-dot.is-green {
+  background: radial-gradient(circle at 35% 30%, #6ee7b7, #10b981 55%, #065f46);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4), 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+.hw-led-bezel {
+  background: linear-gradient(180deg, #0b0c0e 0%, #141619 100%);
+  border: 2px solid #494e56;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92),
+              0 1px 0 rgba(255, 255, 255, 0.55);
+  padding: 0.35rem 0.6rem;
+}
+
+.hw-led-digits {
+  font-family: 'IBM Plex Mono', 'Roboto Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #ff3b2f;
+  text-shadow: 0 0 10px rgba(255, 59, 47, 0.45);
+  letter-spacing: 0.06em;
+}
+
+/* Tactile 3D keycaps: 2px border, top specular highlight, solid 3px
+   bottom extrusion ledge; :active travels 2px and the ledge collapses
+   to 1px, like a physical key bottoming out. */
+.btn-3d,
+.btn-3d-dark,
+.btn-3d-primary,
+.btn-3d-danger {
+  border-radius: 5px;
+  font-family: 'DM Sans', 'Noto Sans', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+
+.btn-3d {
+  background: linear-gradient(180deg, #dbdde0 0%, #bfc3c9 100%);
+  border: 2px solid #4d5159;
+  color: #16181c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 3px 0 #666b73, 0 4px 7px rgba(38, 41, 46, 0.3);
+}
+
+.btn-3d-dark {
+  background: linear-gradient(180deg, #32363d 0%, #1d1f24 100%);
+  border: 2px solid #0b0c0e;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+              0 3px 0 #090a0c, 0 4px 7px rgba(0, 0, 0, 0.4);
+}
+
+.btn-3d-primary {
+  background: linear-gradient(180deg, #214a8f 0%, #153162 100%);
+  border: 2px solid #0a1833;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3),
+              0 3px 0 #081329, 0 4px 7px rgba(10, 24, 51, 0.45);
+}
+
+.btn-3d-danger {
+  background: linear-gradient(180deg, #f25f2c 0%, #d44114 100%);
+  border: 2px solid #751f06;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+              0 3px 0 #6e1c04, 0 4px 7px rgba(117, 31, 6, 0.45);
+}
+
+.btn-3d:active        { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8),  0 1px 0 #666b73, 0 2px 4px rgba(38,41,46,0.3); }
+.btn-3d-dark:active   { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 1px 0 #090a0c, 0 2px 4px rgba(0,0,0,0.4); }
+.btn-3d-primary:active{ transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3),  0 1px 0 #081329, 0 2px 4px rgba(10,24,51,0.45); }
+.btn-3d-danger:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 1px 0 #6e1c04, 0 2px 4px rgba(117,31,6,0.45); }
+
+/* ================= BusTop mapping (theme on) ================= */
+
+html[data-theme="hardware"] {
+  --md-sys-color-primary: #163366;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #c3c7cc;
+  --md-sys-color-on-primary-container: #16181c;
+  --md-sys-color-secondary: #4d5159;
+  --md-sys-color-secondary-container: #cfd2d6;
+  --md-sys-color-on-secondary-container: #16181c;
+  --md-sys-color-surface: #d7dade;
+  --md-sys-color-on-surface: #16181c;
+  --md-sys-color-surface-variant: #c3c7cc;
+  --md-sys-color-on-surface-variant: #26292e;
+  --md-sys-color-surface-container-lowest: #f6f7f9;
+  --md-sys-color-surface-container-low: #d6d9dd;
+  --md-sys-color-surface-container: #cfd2d6;
+  --md-sys-color-surface-container-high: #c3c7cc;
+  --md-sys-color-surface-container-highest: #b8bcc2;
+  --md-sys-color-outline: #4d5159;
+  --md-sys-color-outline-variant: #6b7078;
+  --md-sys-color-error: #c2410c;
+}
+
+html[data-theme="hardware"] body {
+  font-family: 'DM Sans', 'Noto Sans', sans-serif !important;
+  font-size: 14px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #e4e7eb 0%, #d7dade 45%, #cfd3d8 100%)
+    #d7dade !important;
+  color: #16181c !important;
+}
+
+html[data-theme="hardware"] button,
+html[data-theme="hardware"] input,
+html[data-theme="hardware"] select {
+  font-family: 'DM Sans', 'Noto Sans', sans-serif;
+}
+
+/* Readouts, IDs and numeric values: tabular mono everywhere. */
+html[data-theme="hardware"] .ticker-clock,
+html[data-theme="hardware"] .flap-digit-box,
+html[data-theme="hardware"] .flap-separator,
+html[data-theme="hardware"] .flap-unit,
+html[data-theme="hardware"] .ticker-line-badge,
+html[data-theme="hardware"] .detail-arrival-due,
+html[data-theme="hardware"] .detail-time-chip,
+html[data-theme="hardware"] .timetable-trip-row,
+html[data-theme="hardware"] input[type="number"] {
+  font-family: 'IBM Plex Mono', 'Roboto Mono', monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top bar = chassis faceplate, with corner rivets. */
+html[data-theme="hardware"] .m3-top-app-bar {
+  background: linear-gradient(180deg, #d3d6da 0%, #c1c5ca 100%) !important;
+  border-bottom: 2px solid #585d66 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 2px 6px rgba(38, 41, 46, 0.18) !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="hardware"] .m3-top-app-bar::before,
+html[data-theme="hardware"] .m3-top-app-bar::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 1.5px solid #5b6068;
+  background: radial-gradient(circle at 35% 30%, #eef0f3 0%, #aeb3ba 55%, #71767e 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+html[data-theme="hardware"] .m3-top-app-bar::before { left: 10px; }
+html[data-theme="hardware"] .m3-top-app-bar::after  { right: 10px; }
+
+/* Clock + split-flap countdowns become 7-segment LED displays. */
+html[data-theme="hardware"] .ticker-clock {
+  background: linear-gradient(180deg, #0b0c0e 0%, #141619 100%);
+  border: 2px solid #494e56;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.55);
+  padding: 2px 8px;
+}
+
+html[data-theme="hardware"] .flap-digit-box {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ff3b2f !important;
+  text-shadow: 0 0 10px rgba(255, 59, 47, 0.45);
+}
+
+html[data-theme="hardware"] .flap-separator,
+html[data-theme="hardware"] .flap-unit {
+  color: #ff3b2f !important;
+  text-shadow: 0 0 10px rgba(255, 59, 47, 0.45);
+}
+
+html[data-theme="hardware"] .ticker-cell-due {
+  background: linear-gradient(180deg, #0b0c0e 0%, #141619 100%);
+  border: 2px solid #494e56;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.55);
+  padding: 1px 6px;
+}
+
+html[data-theme="hardware"] .detail-arrival-due {
+  background: linear-gradient(180deg, #0b0c0e 0%, #141619 100%);
+  border: 2px solid #494e56;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92);
+  color: #ff3b2f !important;
+  text-shadow: 0 0 10px rgba(255, 59, 47, 0.45);
+  padding: 1px 7px;
+}
+
+/* Panels: cards, board, dialogs. */
+html[data-theme="hardware"] .m3-card,
+html[data-theme="hardware"] .ticker-board,
+html[data-theme="hardware"] .m3-dialog-content {
+  background: linear-gradient(180deg, #cfd2d6 0%, #c3c7cc 100%) !important;
+  border: 2px solid #5b6068 !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+              0 2px 6px rgba(38, 41, 46, 0.16) !important;
+  color: #16181c !important;
+}
+
+html[data-theme="hardware"] .ticker-board-header {
+  background: linear-gradient(180deg, #d6d9dd 0%, #c9cdd2 100%) !important;
+  border-bottom: 2px solid #6b7078 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+html[data-theme="hardware"] .ticker-board-title,
+html[data-theme="hardware"] .ticker-filter-label,
+html[data-theme="hardware"] .skeleton-label,
+html[data-theme="hardware"] .detail-direction-head {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #26292e !important;
+}
+
+/* Arrival / stop rows sit in recessed screen wells. */
+html[data-theme="hardware"] .ticker-row,
+html[data-theme="hardware"] .route-stop-item,
+html[data-theme="hardware"] .timetable-trip-row {
+  background: #f6f7f9 !important;
+  border: 2px solid #5b6068 !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12),
+              0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  color: #16181c !important;
+}
+
+html[data-theme="hardware"] .detail-host {
+  border-color: #163366 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+              0 0 0 2px rgba(22, 51, 102, 0.35) !important;
+}
+
+html[data-theme="hardware"] .detail-expand-body {
+  border-top: 2px solid #6b7078;
+}
+
+html[data-theme="hardware"] .skeleton-block {
+  background: rgba(77, 81, 89, 0.3);
+  border-radius: 4px;
+}
+
+html[data-theme="hardware"] .detail-time-chip {
+  background: #f3f4f6;
+  border: 2px solid #52575f;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="hardware"] .detail-time-chip.is-next {
+  background: #0b0c0e;
+  border-color: #494e56;
+  color: #ff3b2f;
+  text-shadow: 0 0 10px rgba(255, 59, 47, 0.45);
+}
+
+/* Search + form fields: recessed wells, cobalt focus. */
+html[data-theme="hardware"] .m3-search-bar,
+html[data-theme="hardware"] input[type="text"],
+html[data-theme="hardware"] input[type="number"],
+html[data-theme="hardware"] select {
+  background: #f3f4f6 !important;
+  border: 2px solid #52575f !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.13),
+              0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  color: #16181c !important;
+}
+
+html[data-theme="hardware"] .m3-search-bar:focus-within,
+html[data-theme="hardware"] input:focus,
+html[data-theme="hardware"] select:focus {
+  outline: none !important;
+  border-color: #163366 !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.13),
+              0 0 0 2px #163366 !important;
+}
+
+html[data-theme="hardware"] #global-search-dropdown {
+  background: linear-gradient(180deg, #cfd2d6 0%, #c3c7cc 100%) !important;
+  border: 2px solid #5b6068 !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+              0 8px 20px rgba(38, 41, 46, 0.35) !important;
+}
+
+/* Buttons become keycaps. */
+html[data-theme="hardware"] .m3-btn,
+html[data-theme="hardware"] .m3-filter-chip,
+html[data-theme="hardware"] .ticker-filter-pill {
+  border-radius: 5px !important;
+  border: 2px solid #4d5159 !important;
+  background: linear-gradient(180deg, #dbdde0 0%, #bfc3c9 100%) !important;
+  color: #16181c !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 3px 0 #666b73, 0 4px 6px rgba(38, 41, 46, 0.3) !important;
+  transition: transform 0.07s ease, box-shadow 0.07s ease !important;
+}
+
+html[data-theme="hardware"] .m3-btn:active,
+html[data-theme="hardware"] .m3-filter-chip:active,
+html[data-theme="hardware"] .ticker-filter-pill:active {
+  transform: translateY(2px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 1px 0 #666b73, 0 2px 4px rgba(38, 41, 46, 0.3) !important;
+}
+
+html[data-theme="hardware"] .m3-btn-primary,
+html[data-theme="hardware"] .m3-filter-chip.active,
+html[data-theme="hardware"] .ticker-filter-pill.is-active {
+  background: linear-gradient(180deg, #214a8f 0%, #153162 100%) !important;
+  border-color: #0a1833 !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3),
+              0 3px 0 #081329, 0 4px 7px rgba(10, 24, 51, 0.45) !important;
+}
+
+html[data-theme="hardware"] .m3-btn-primary:active,
+html[data-theme="hardware"] .m3-filter-chip.active:active,
+html[data-theme="hardware"] .ticker-filter-pill.is-active:active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3),
+              0 1px 0 #081329, 0 2px 4px rgba(10, 24, 51, 0.45) !important;
+}
+
+/* Alarm dismiss = safety-orange key, everywhere it appears. */
+html[data-theme="hardware"] #alarm-ringing-dismiss-btn,
+html[data-theme="hardware"] #alarm-alert-modal .m3-btn-primary {
+  background: linear-gradient(180deg, #f25f2c 0%, #d44114 100%) !important;
+  border: 2px solid #751f06 !important;
+  border-radius: 5px !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+              0 3px 0 #6e1c04, 0 4px 7px rgba(117, 31, 6, 0.45) !important;
+}
+
+html[data-theme="hardware"] #alarm-ringing-dismiss-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+              0 1px 0 #6e1c04, 0 2px 4px rgba(117, 31, 6, 0.45) !important;
+}
+
+html[data-theme="hardware"] #alarm-ringing-banner {
+  background: linear-gradient(180deg, #32363d 0%, #1d1f24 100%);
+  border-bottom: 2px solid #0b0c0e;
+  animation: none;
+}
+
+/* Line badges: matte charcoal keys with mono numerals. */
+html[data-theme="hardware"] .ticker-line-badge {
+  background: linear-gradient(180deg, #32363d 0%, #1d1f24 100%) !important;
+  border: 2px solid #0b0c0e !important;
+  border-radius: 5px !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+              0 3px 0 #090a0c, 0 4px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Badges/chips: silkscreen plates, never pills. */
+html[data-theme="hardware"] .m3-badge,
+html[data-theme="hardware"] .ticker-commute-badge {
+  border-radius: 4px !important;
+  border: 2px solid #5b6068 !important;
+  background: #f3f4f6 !important;
+  color: #26292e !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Status dots become recessed LEDs (inline colour still shows through
+   as the lens tint via the rim + glow). */
+html[data-theme="hardware"] .m3-pulse-dot,
+html[data-theme="hardware"] .ticker-filter-dot {
+  width: 7px !important;
+  height: 7px !important;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 0 6px rgba(16, 185, 129, 0.55);
+}
+
+/* Bottom nav: chassis strip, cobalt key for the selected tab. */
+html[data-theme="hardware"] .m3-nav-bar {
+  background: linear-gradient(180deg, #d3d6da 0%, #c1c5ca 100%) !important;
+  border-top: 2px solid #585d66 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 -2px 6px rgba(38, 41, 46, 0.18) !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="hardware"] .m3-nav-pill {
+  border-radius: 5px !important;
+  border: 2px solid transparent;
+}
+
+html[data-theme="hardware"] .m3-nav-item.active .m3-nav-pill {
+  background: linear-gradient(180deg, #214a8f 0%, #153162 100%) !important;
+  border-color: #0a1833;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3),
+              0 3px 0 #081329, 0 4px 7px rgba(10, 24, 51, 0.45);
+}
+
+html[data-theme="hardware"] .m3-nav-item.active .m3-nav-icon,
+html[data-theme="hardware"] .m3-nav-item.active .m3-nav-label {
+  color: #ffffff !important;
+}
+
+html[data-theme="hardware"] .m3-nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #26292e;
+}
+
+/* Favourite cards keep a warm tint, still on aluminum. */
+html[data-theme="hardware"] .m3-card.is-favourite-stop,
+html[data-theme="hardware"] .m3-card.is-favourite {
+  background: linear-gradient(180deg, #d8d5c8 0%, #c9c4ae 100%) !important;
+  border-color: #6e1c04 !important;
+}
+
+/* Muted inline grays from JS templates: darken for aluminum contrast. */
+html[data-theme="hardware"] [style*="color: #64748b"],
+html[data-theme="hardware"] [style*="color:#64748b"],
+html[data-theme="hardware"] [style*="color: #94a3b8"],
+html[data-theme="hardware"] [style*="color:#94a3b8"] {
+  color: #3c4046 !important;
+}
+
+html[data-theme="hardware"] [style*="color: #005ac1"],
+html[data-theme="hardware"] [style*="color:#005ac1"] {
+  color: #163366 !important;
+}
+
+/* Theme picker in Settings. */
+.theme-picker {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.theme-picker .m3-btn {
+  flex: 1;
+  justify-content: center;
+  font-size: 0.82rem;
+  padding: 0.5rem 0.6rem;
+  cursor: pointer;
+}
+
+html[data-theme="hardware"] .theme-picker .m3-btn {
+  border-radius: 5px !important;
+}

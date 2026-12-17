@@ -215,6 +215,40 @@ class AlarmManager {
       this.save();
       this.renderUI();
     }
+    this.hideRingingBanner();
+  }
+
+  /**
+   * Ringing banner: a dismiss control that is reachable on every tab
+   * while an alarm rings, including native Android ringing where the
+   * web modal alone was easy to miss / never shown.
+   */
+  showRingingBanner(alarm, currentMinutes) {
+    const banner = document.getElementById('alarm-ringing-banner');
+    if (!banner) return;
+    const text = banner.querySelector('.alarm-ringing-text');
+    if (text) {
+      text.textContent = `🚨 Γραμμή ${alarm.lineId} • ${alarm.stopName}` +
+        (typeof currentMinutes === 'number' ? ` • σε ${currentMinutes}'` : '');
+    }
+    banner.classList.add('is-ringing');
+  }
+
+  hideRingingBanner() {
+    const banner = document.getElementById('alarm-ringing-banner');
+    if (banner) banner.classList.remove('is-ringing');
+  }
+
+  /** Single dismiss path for banner, modal and notification actions. */
+  dismissRingingAlarm() {
+    this.stopAlarmRinging(); // stops web siren + native ringing, clears triggered
+    this.hideRingingBanner();
+    const modal = document.getElementById('alarm-alert-modal');
+    if (modal) modal.classList.remove('open');
+    if (window.App && typeof window.App.updateBackButtonsVisibility === 'function') {
+      window.App.updateBackButtonsVisibility();
+    }
+    this.renderUI();
   }
 
   /**
@@ -469,6 +503,13 @@ class AlarmManager {
   }
 
   removeAlarm(id) {
+    if (window.DetailExpand) {
+      const list = document.getElementById('active-alarms-list');
+      const hosted = window.DetailExpand.openStates.some(
+        st => list && list.contains(st.card)
+      );
+      if (hosted) window.DetailExpand.collapseAll(true);
+    }
     this.stopAlarmRinging();
     this.clearLiveNotification(id);
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -485,6 +526,7 @@ class AlarmManager {
   }
 
   clearAllAlarms() {
+    if (window.DetailExpand) window.DetailExpand.collapseAll(true);
     this.stopAlarmRinging();
     this.alarms.forEach(a => {
       this.clearLiveNotification(a.id);
@@ -492,11 +534,16 @@ class AlarmManager {
         navigator.serviceWorker.controller.postMessage({ type: 'CANCEL_ALARM', id: a.id });
       }
     });
-    if (window.AndroidBridge && typeof window.AndroidBridge.dismissAlarm === 'function') {
-      try { window.AndroidBridge.dismissAlarm(); } catch (e) {}
+    if (window.AndroidBridge) {
+      try {
+        if (typeof window.AndroidBridge.dismissAlarm === 'function') window.AndroidBridge.dismissAlarm();
+        if (typeof window.AndroidBridge.clearLiveArrivalNotification === 'function') window.AndroidBridge.clearLiveArrivalNotification();
+        if (typeof window.AndroidBridge.stopLiveTracking === 'function') window.AndroidBridge.stopLiveTracking();
+      } catch (e) {}
     }
     this.alarms = [];
     this.save();
+    this.hideRingingBanner();
     if (window.App && typeof window.App.triggerHaptic === 'function') {
       window.App.triggerHaptic('medium');
     }
@@ -634,7 +681,9 @@ class AlarmManager {
     this.save();
 
     if (window.AndroidBridge) {
-      // In Native Android App: Trigger native alarm & notifications, do NOT pop web dialog over UI
+      // Native Android alarm makes the noise; still show the in-app
+      // banner + modal so there is always a visible dismiss control
+      // when the app is opened while it rings.
       try {
         if (typeof window.AndroidBridge.triggerNativeAlarm === 'function') {
           window.AndroidBridge.triggerNativeAlarm(
@@ -646,6 +695,9 @@ class AlarmManager {
           );
         }
       } catch (e) {}
+      this.showRingingBanner(alarm, currentMinutes);
+      this.showAlertModal(alarm, currentMinutes);
+      this.renderUI();
       return;
     }
 
@@ -655,8 +707,10 @@ class AlarmManager {
     // 2. Regular High-Priority Push Notification via Service Worker
     this.firePushNotification(alarm, currentMinutes);
 
-    // 3. Modal Alert on screen with Dismiss button
+    // 3. Banner + modal alert on screen, both with a dismiss button
+    this.showRingingBanner(alarm, currentMinutes);
     this.showAlertModal(alarm, currentMinutes);
+    this.renderUI();
   }
 
   showAlertModal(alarm, currentMinutes) {
@@ -666,23 +720,6 @@ class AlarmManager {
     modal.querySelector('#alarm-alert-title').innerText = `🚨 Το Λεωφορείο ${alarm.lineId} απέχει ${currentMinutes} λεπτά!`;
     modal.querySelector('#alarm-alert-desc').innerText = `Πλησιάζει τη στάση: ${alarm.stopName}. Ώρα για αναχώρηση!`;
     modal.classList.add('open');
-  }
-
-  clearAllAlarms() {
-    this.stopAlarmRinging();
-    if (window.AndroidBridge) {
-      try {
-        if (typeof window.AndroidBridge.clearLiveArrivalNotification === 'function') {
-          window.AndroidBridge.clearLiveArrivalNotification();
-        }
-        if (typeof window.AndroidBridge.stopLiveTracking === 'function') {
-          window.AndroidBridge.stopLiveTracking();
-        }
-      } catch (e) {}
-    }
-    this.alarms.forEach(a => this.clearLiveNotification(a.id));
-    this.alarms = [];
-    this.save();
   }
 
   renderUI(containerId = null) {
@@ -711,22 +748,25 @@ class AlarmManager {
       }
     }
 
+    // The alarms block (Pinned tab) only takes space when alarms exist;
+    // each alarm card there carries its own dismiss control.
+    const alarmsBlock = document.getElementById('alarms-block');
+    if (alarmsBlock) {
+      alarmsBlock.style.display = this.alarms.length > 0 ? 'block' : 'none';
+    }
+
     if (targets.length === 0) return;
+
+    // Don't wipe an expanded-in-place card on the 15s watcher re-render.
+    if (window.DetailExpand && window.DetailExpand.openStates.some(
+      st => targets.some(t => t.contains(st.card))
+    )) {
+      return;
+    }
 
     let contentHtml = '';
     if (this.alarms.length === 0) {
-      contentHtml = `
-        <div class="m3-card" style="text-align: center; padding: 2.5rem 1.25rem; background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);">
-          <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🔔</div>
-          <div style="font-weight: 800; font-size: 1.1rem; color: var(--md-sys-color-on-surface); margin-bottom: 0.4rem;">Δεν υπάρχουν ενεργές ειδοποιήσεις</div>
-          <p style="color: var(--md-sys-color-outline); font-size: 0.85rem; max-width: 380px; margin: 0 auto 1.25rem; line-height: 1.4;">
-            Πατήστε το κουδουνάκι δίπλα σε οποιαδήποτε άφιξη στον πίνακα για να ορίσετε ηχητική ειδοποίηση και δόνηση όταν πλησιάζει το λεωφορείο.
-          </p>
-          <button class="m3-btn m3-btn-primary" style="border-radius: 9999px; padding: 0.5rem 1.2rem; font-weight: 800;" onclick="window.App.switchTab('ticker')">
-            Προβολή Αφίξεων ➜
-          </button>
-        </div>
-      `;
+      contentHtml = '';
     } else {
       contentHtml = `
         <div style="display: flex; justify-content: flex-end; margin-bottom: 0.75rem;">
@@ -753,7 +793,7 @@ class AlarmManager {
 
             const cleanStopName = (a.stopName || '').replace(/'/g, "\\'");
             return `
-              <div class="m3-card" style="display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; margin-bottom: 0; background: ${a.triggered ? '#fef2f2' : 'var(--md-sys-color-surface-container)'}; border: 1px solid var(--md-sys-color-outline-variant); border-left: 4px solid ${a.triggered ? '#dc2626' : (isUrgent ? '#ea580c' : 'var(--md-sys-color-primary)')}; cursor: pointer;" onclick="window.App.switchTab('ticker'); window.App.selectStop('${a.stopCode}', '${cleanStopName}');">
+              <div class="m3-card" style="display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; margin-bottom: 0; background: ${a.triggered ? '#fef2f2' : 'var(--md-sys-color-surface-container)'}; border: 1px solid var(--md-sys-color-outline-variant); border-left: 4px solid ${a.triggered ? '#dc2626' : (isUrgent ? '#ea580c' : 'var(--md-sys-color-primary)')}; cursor: pointer;" onclick="window.App.selectStop('${a.stopCode}', '${cleanStopName}');">
                 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;">
                   <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
                     <span class="ticker-line-badge" style="font-size: 1rem; min-width: 48px; flex-shrink: 0;">
@@ -780,8 +820,8 @@ class AlarmManager {
                     Όριο: <strong style="color: var(--md-sys-color-on-surface);">${this.formatMinutesHuman(a.thresholdMinutes)}</strong> πριν την άφιξη${triggeredNote}
                   </div>
                   <div style="display: flex; gap: 0.5rem;">
-                    <button class="m3-btn m3-btn-tonal" onclick="event.stopPropagation(); window.Alarms.removeAlarm('${a.id}')" style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: 9999px;">
-                      ✕ Απόρριψη
+                    <button class="m3-btn m3-btn-tonal" onclick="event.stopPropagation(); window.Alarms.removeAlarm('${a.id}')" style="padding: 0.45rem 0.9rem; font-size: 0.82rem; font-weight: 800; border-radius: 9999px;">
+                      🔕 Απόρριψη ειδοποίησης
                     </button>
                   </div>
                 </div>

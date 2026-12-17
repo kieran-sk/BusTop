@@ -59,11 +59,14 @@ class TimetableManager {
     const container = document.getElementById(this.containerId);
     if (!container) return;
 
+    // Skeleton rows hold the timetable layout until render() hands off.
+    const skeleton = window.DetailExpand
+      ? window.DetailExpand.skeletonHtml('line', `Φόρτωση δρομολογίου & στάσεων Γραμμής ${lineId || lineCode}…`)
+      : '<div style="padding: 2rem 1rem; text-align: center;">Φόρτωση δρομολογίου…</div>';
     container.innerHTML = `
-      <div style="padding: 3.5rem 1rem; text-align: center;">
-        <div class="m3-pulse-dot" style="width: 16px; height: 16px; margin: 0 auto 1rem; background: var(--md-sys-color-primary);"></div>
-        <div style="font-weight: 800; font-size: 1.1rem; color: #0f172a;">Φόρτωση δρομολογίου & στάσεων Γραμμής ${lineId || lineCode}...</div>
-        <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Ανάκτηση διαδρομής & ωραρίων ΟΑΣΑ</div>
+      <div class="m3-card" style="padding: 1rem;">
+        <div class="ticker-board-title" style="margin-bottom: 0.75rem;">ΓΡΑΜΜΗ ${lineId || lineCode}</div>
+        ${skeleton}
       </div>
     `;
 

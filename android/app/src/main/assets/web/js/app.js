@@ -376,31 +376,44 @@ class AppController {
     this.updateBackButtonsVisibility();
   }
 
-  setThemeMode(mode) {
-    // Only 'm3' (Clean) theme is maintained
-    localStorage.setItem('OASA_APP_THEME', 'm3');
-    localStorage.removeItem('OASA_DOT_MATRIX_THEME');
-    const linkMatrix = document.getElementById('theme-dot-matrix');
-    const linkCloud = document.getElementById('theme-cloud');
-    if (linkMatrix) linkMatrix.disabled = true;
-    if (linkCloud) linkCloud.disabled = true;
+  setThemeMode(mode, silent = false) {
+    const theme = mode === 'hardware' ? 'hardware' : 'm3';
+    try { localStorage.setItem('OASA_APP_THEME', theme); } catch (e) {}
+    if (theme === 'hardware') {
+      document.documentElement.dataset.theme = 'hardware';
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'hardware' ? '#c1c5ca' : '#ffffff');
+    this.updateThemeButtonsUI(theme);
+    if (!silent) this.triggerHaptic('selection');
   }
 
   updateThemeButtonsUI(activeMode) {
-    // Legacy helper kept for backward safety
+    const cleanBtn = document.getElementById('theme-btn-m3');
+    const hardwareBtn = document.getElementById('theme-btn-hardware');
+    if (cleanBtn) {
+      cleanBtn.classList.toggle('m3-btn-primary', activeMode !== 'hardware');
+      cleanBtn.classList.toggle('m3-btn-tonal', activeMode === 'hardware');
+      cleanBtn.setAttribute('aria-pressed', activeMode !== 'hardware' ? 'true' : 'false');
+    }
+    if (hardwareBtn) {
+      hardwareBtn.classList.toggle('m3-btn-primary', activeMode === 'hardware');
+      hardwareBtn.setAttribute('aria-pressed', activeMode === 'hardware' ? 'true' : 'false');
+    }
   }
 
   toggleDotMatrixTheme() {
-    // No-op: Only Clean theme is active
+    // Legacy entry point: toggles the Hardware theme.
+    const current = document.documentElement.dataset.theme === 'hardware' ? 'm3' : 'hardware';
+    this.setThemeMode(current);
   }
 
   applyStoredTheme() {
-    localStorage.setItem('OASA_APP_THEME', 'm3');
-    localStorage.removeItem('OASA_DOT_MATRIX_THEME');
-    const linkMatrix = document.getElementById('theme-dot-matrix');
-    const linkCloud = document.getElementById('theme-cloud');
-    if (linkMatrix) linkMatrix.disabled = true;
-    if (linkCloud) linkCloud.disabled = true;
+    let stored = 'm3';
+    try { stored = localStorage.getItem('OASA_APP_THEME') || 'm3'; } catch (e) {}
+    this.setThemeMode(stored === 'hardware' ? 'hardware' : 'm3', true);
   }
 
   
@@ -792,6 +805,11 @@ class AppController {
       return;
     }
 
+    // 1b. Collapse an expanded-in-place detail card before navigating.
+    if (window.DetailExpand && window.DetailExpand.collapseTop()) {
+      return;
+    }
+
     // If on ticker and viewing a specific stop, going back returns to all stops view!
     if (this.activeTab === 'ticker' && this.currentStop) {
       this.showAllStopsInArrivals();
@@ -847,8 +865,9 @@ class AppController {
   }
 
   updateBackButtonsVisibility() {
-    const canGoBack = this.activeTab === 'timetable' || 
-                      (this.activeTab === 'ticker' && !!this.currentStop) || 
+    const canGoBack = this.activeTab === 'timetable' ||
+                      (this.activeTab === 'ticker' && !!this.currentStop) ||
+                      (window.DetailExpand && window.DetailExpand.hasOpen()) ||
                       !!document.querySelector('.m3-dialog-backdrop.open');
 
     const globalBackBtn = document.getElementById('global-back-btn');
@@ -869,6 +888,9 @@ class AppController {
       });
     }
 
+    if (tabId !== this.activeTab && window.DetailExpand) {
+      window.DetailExpand.collapseAll(true);
+    }
     this.activeTab = tabId;
     try { localStorage.setItem('OASA_ACTIVE_TAB', tabId); } catch (e) {}
     this.triggerHaptic('selection');
@@ -938,6 +960,7 @@ class AppController {
 
     // Handle Pinned Trips Polling & Immediate UI Render
     if (tabId === 'pinned') {
+      if (window.Alarms) window.Alarms.renderUI();
       if (window.PinnedTrips) {
         window.PinnedTrips.renderUI();
         window.PinnedTrips.startPolling();
@@ -1029,7 +1052,25 @@ class AppController {
    * FIX: Immediately clears ticker and renders loading skeleton for this exact stop
    * to guarantee previous stop's arrivals are NEVER shown!
    */
-  async selectStop(stopCode, stopName, lat = null, lng = null, shouldSwitchTab = true, pushHistory = true) {
+  async selectStop(stopCode, stopName, lat = null, lng = null, shouldSwitchTab = true, pushHistory = true, sourceEl = null, options = {}) {
+    // Tap on a stop card: expand that card in place (skeleton -> arrivals)
+    // instead of swapping the whole view out. Programmatic calls and
+    // explicit full-view actions fall through to the arrivals board.
+    if (!options.forceFull && shouldSwitchTab !== false && window.DetailExpand) {
+      const card = window.DetailExpand.sourceCard(sourceEl);
+      if (card) {
+        const latNum = parseFloat(lat);
+        const lngNum = parseFloat(lng);
+        window.DetailExpand.toggleStop(card, {
+          StopCode: String(stopCode).trim(),
+          StopDescr: stopName,
+          StopLat: isNaN(latNum) ? null : latNum,
+          StopLng: isNaN(lngNum) ? null : lngNum
+        });
+        return;
+      }
+    }
+
     if (pushHistory) {
       this.pushNavState({
         tab: this.activeTab,
@@ -1303,15 +1344,7 @@ class AppController {
   /**
    * Open full timetable and stop list for the selected bus line for both directions
    */
-  openLineTimetableBothDirections(lineCode, lineId, lineDescr, pushHistory = true) {
-    if (pushHistory) {
-      this.pushNavState({
-        tab: this.activeTab,
-        stop: this.currentStop ? { ...this.currentStop } : null,
-        line: this.currentLine ? { ...this.currentLine } : null
-      });
-    }
-
+  openLineTimetableBothDirections(lineCode, lineId, lineDescr, pushHistory = true, sourceEl = null, options = {}) {
     if (!lineCode || lineCode === 'undefined' || lineCode === 'null' || lineCode === '') {
       if (lineId && window.Search && Array.isArray(window.Search.allLines)) {
         const found = window.Search.allLines.find(l => String(l.LineID).trim().toLowerCase() === String(lineId).trim().toLowerCase());
@@ -1321,6 +1354,26 @@ class AppController {
         }
       }
     }
+
+    // Tap on a line card / arrival row: expand it in place with a
+    // skeleton handoff to the next departures, instead of swapping
+    // the whole view out for the timetable tab.
+    if (!options.forceFull && lineCode && window.DetailExpand) {
+      const card = window.DetailExpand.sourceCard(sourceEl);
+      if (card) {
+        window.DetailExpand.toggleLine(card, { lineCode, lineId, lineDescr });
+        return;
+      }
+    }
+
+    if (pushHistory) {
+      this.pushNavState({
+        tab: this.activeTab,
+        stop: this.currentStop ? { ...this.currentStop } : null,
+        line: this.currentLine ? { ...this.currentLine } : null
+      });
+    }
+
     this.currentLine = { lineCode, lineId, lineDescr };
     if (window.Timetable) {
       window.Timetable.loadLine(lineCode, lineId, lineDescr);
