@@ -3,7 +3,7 @@
  * Background alarm notification scheduler and offline caching
  */
 
-const CACHE_NAME = 'oasa-bus-v102';
+const CACHE_NAME = 'oasa-bus-v103';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

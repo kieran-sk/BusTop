@@ -350,13 +350,16 @@
       willChange: 'left, top, width, height, opacity'
     });
     document.body.appendChild(overlay);
+    // Handover is a fade: the skeleton holds through the growth, then
+    // fades out over ~300ms so the data fades in underneath it.
     const overlayAnim = overlay.animate([
       { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: 1 },
-      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.85 },
+      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.6 },
+      { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 1, offset: 0.7, easing: 'ease-out' },
       { left: frameTo.left + 'px', top: frameTo.top + 'px', width: frameTo.width + 'px', height: frameTo.height + 'px', opacity: 0 }
-    ], { duration, easing, fill: 'forwards' });
+    ], { duration: duration + 300, easing, fill: 'forwards' });
     if (overlayAnim.finished) overlayAnim.finished.then(() => overlay.remove()).catch(() => overlay.remove());
-    setTimeout(() => overlay.remove(), duration + 200);
+    setTimeout(() => overlay.remove(), duration + 500);
 
     // Details below the header reveal in sequence once the frame lands.
     const siblings = [];
