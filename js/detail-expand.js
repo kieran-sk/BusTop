@@ -264,7 +264,7 @@
     ], { duration, easing, fill: 'forwards' });
     target.animate([
       { opacity: 0 },
-      { opacity: 0, offset: 0.6 },
+      { opacity: 0, offset: 0.45 },
       { opacity: 1 }
     ], { duration, easing, fill: 'forwards' });
 
@@ -275,7 +275,7 @@
       section.animate([
         { opacity: 0 },
         { opacity: 1 }
-      ], { duration: 450, delay: 150, easing: 'ease-out', fill: 'backwards' });
+      ], { duration: 500, delay: 0, easing: 'ease-out', fill: 'backwards' });
     }
 
     // Expanding frame: the card's border grows to fill the page — bottom
@@ -324,7 +324,7 @@
       el.animate([
         { opacity: 0, transform: 'translateY(14px)' },
         { opacity: 1, transform: 'translateY(0)' }
-      ], { duration: 420, delay: 300 + i * 60, easing, fill: 'backwards' });
+      ], { duration: 450, delay: 60 + i * 70, easing, fill: 'backwards' });
     });
 
     const done = () => {
