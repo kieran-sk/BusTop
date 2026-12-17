@@ -276,6 +276,43 @@
       ], { duration: 700, delay: 250, easing: 'ease-out', fill: 'backwards' });
     }
 
+    // Expanding frame: the card's border grows to fill the page — bottom
+    // edge travelling to just above the nav bar — and the details load
+    // inside it. Laid out once at full size, transform-only playback.
+    const navBar = document.querySelector('.m3-nav-bar');
+    const navTop = navBar ? navBar.getBoundingClientRect().top : window.innerHeight;
+    const frameTo = {
+      left: to.left,
+      top: to.top,
+      width: to.width,
+      height: Math.max(to.height, navTop - to.top - 10)
+    };
+    const frame = document.createElement('div');
+    frame.setAttribute('aria-hidden', 'true');
+    Object.assign(frame.style, {
+      position: 'fixed',
+      left: frameTo.left + 'px',
+      top: frameTo.top + 'px',
+      width: frameTo.width + 'px',
+      height: frameTo.height + 'px',
+      border: '2px solid ' + frameColor,
+      borderRadius: toRadius,
+      boxShadow: '0 18px 44px rgba(15, 23, 42, 0.28)',
+      zIndex: '3999',
+      pointerEvents: 'none',
+      boxSizing: 'border-box',
+      transformOrigin: '0 0',
+      willChange: 'transform, opacity'
+    });
+    document.body.appendChild(frame);
+    const frameAnim = frame.animate([
+      { transform: `translate(${from.left - frameTo.left}px, ${from.top - frameTo.top}px) scale(${from.width / frameTo.width}, ${from.height / frameTo.height})`, opacity: 1, borderRadius: fromRadius },
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1, borderRadius: toRadius, offset: 0.85 },
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 0, borderRadius: toRadius }
+    ], { duration, easing, fill: 'forwards' });
+    if (frameAnim.finished) frameAnim.finished.then(() => frame.remove()).catch(() => frame.remove());
+    setTimeout(() => frame.remove(), duration + 200);
+
     // Details below the header reveal in sequence once the frame lands.
     const siblings = [];
     let sib = target.nextElementSibling;
